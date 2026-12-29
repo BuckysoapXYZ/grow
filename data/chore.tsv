@@ -1,0 +1,7 @@
+chore_id	farm_id	member_id	title	description	task_key	target_date	is_complete	last_update
+1	1	1	Turn compost pile	Turn the main compost bin and check moisture levels		2025-04-15 08:00:00	true	2025-04-15 08:00:00
+2	1	2	Repair deer fence	Patch 3 gaps in the north perimeter deer fence		2025-04-20 08:00:00	true	2025-04-21 08:00:00
+3	1	3	Seed starting session	Start tomato and pepper seeds in the greenhouse		2025-03-10 08:00:00	true	2025-03-10 08:00:00
+4	1	1	Irrigation check	Inspect all drip lines before summer season		2025-05-01 08:00:00	false	2025-04-25 08:00:00
+5	1	4	Weekly bed weeding	Hand-weed all raised beds in rotation		2025-06-01 08:00:00	false	2025-05-28 08:00:00
+6	2	2	Prune tomato suckers	Remove suckers from all indeterminate tomato plants		2025-06-15 08:00:00	false	2025-06-01 08:00:00

@@ -1,0 +1,42 @@
+{{/* @page: GardenPage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading"><div><p class="grow-eyebrow">Space × time × rotation</p><h1>Garden map</h1><p>See which beds are occupied, when they clear, and where a crop-family repeat needs a second look.</p></div></header>
+  <section class="garden-season-strip" aria-label="Current season and planning warnings"><strong>{{ "{{" }} printf "%.1f" .GardenCurrentDayLength {{ "}}" }} hours of daylight</strong><span>{{ "{{" }} if .GardenPersephoneWindow {{ "}}" }}Persephone window: growth slows below 10 hours{{ "{{" }} else {{ "}}" }}Outside the Persephone window{{ "{{" }} end {{ "}}" }}</span><span>{{ "{{" }} len .GardenDateConflicts {{ "}}" }} bed date conflicts</span><span>{{ "{{" }} len .GardenRotationWarnings {{ "}}" }} rotation warnings</span></section>
+  <div class="row g-3 mb-3">
+    <section class="col-12 col-xl-7"><div class="grow-panel h-100"><div class="grow-panel-heading"><div><h2>Bed layout</h2><p>Coordinates and dimensions are metres.</p></div><span class="badge text-bg-success">{{ "{{" }} len .GardenBeds {{ "}}" }} beds</span></div>
+      {{ "{{" }} if .GardenBeds {{ "}}" }}
+      <div class="grow-map-scroll"><svg class="grow-bed-map" viewBox="0 0 56 20" role="img" aria-label="Garden bed layout">
+        <defs><pattern id="soil-grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M 1 0 L 0 0 0 1" fill="none" stroke="#dce7d7" stroke-width=".025"/></pattern></defs>
+        <rect x="0" y="0" width="56" height="20" fill="#f5f8f2"/><rect x="0" y="0" width="56" height="20" fill="url(#soil-grid)"/>
+        {{ "{{" }} range .GardenBeds {{ "}}" }}<g transform="rotate({{ "{{" }} .Orientation {{ "}}" }} {{ "{{" }} .PositionX {{ "}}" }} {{ "{{" }} .PositionY {{ "}}" }})"><rect x="{{ "{{" }} .PositionX {{ "}}" }}" y="{{ "{{" }} .PositionY {{ "}}" }}" width="{{ "{{" }} .BedLength {{ "}}" }}" height="{{ "{{" }} .BedWidth {{ "}}" }}" rx=".18" fill="#78a76c" stroke="#315c3c" stroke-width=".08"/><text x="{{ "{{" }} .PositionX {{ "}}" }}" y="{{ "{{" }} .PositionY {{ "}}" }}" font-size=".38" fill="#fff">{{ "{{" }} .Name {{ "}}" }}</text></g>{{ "{{" }} end {{ "}}" }}
+      </svg></div>
+      {{ "{{" }} else {{ "}}" }}<p class="text-secondary mb-0">Add beds and positions in Admin to draw the garden plan.</p>{{ "{{" }} end {{ "}}" }}
+      <div class="grow-bed-list">{{ "{{" }} range .GardenBeds {{ "}}" }}<span><strong>{{ "{{" }} .Name {{ "}}" }}</strong> · {{ "{{" }} .BedLength {{ "}}" }} × {{ "{{" }} .BedWidth {{ "}}" }} m · facing {{ "{{" }} .Orientation {{ "}}" }}°</span>{{ "{{" }} end {{ "}}" }}</div>
+    </div></section>
+    <section class="col-12 col-xl-5"><div class="grow-panel h-100"><div class="grow-panel-heading"><div><h2>Daylight through the year</h2><p>Solar day length at {{ "{{" }} printf "%.2f" .GardenLatitude {{ "}}" }}°, {{ "{{" }} printf "%.2f" .GardenLongitude {{ "}}" }}°.</p></div><span class="small text-secondary">{{ "{{" }} .GardenYearStart.Format "2006" {{ "}}" }}</span></div>
+      <svg class="grow-daylight-chart" viewBox="0 0 365 26" role="img" aria-label="Daylight hours across the year"><path d="M0 10 H365 M0 14 H365" stroke="#e3e9df" stroke-width=".2"/><polyline points="{{ "{{" }} range .GardenSunPath {{ "}}" }}{{ "{{" }} .Day {{ "}}" }},{{ "{{" }} .Hours {{ "}}" }} {{ "{{" }} end {{ "}}" }}" fill="none" stroke="#4b8c5c" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div class="grow-chart-labels"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+      <div class="grow-sun-samples"><strong>Seasonal sun path</strong>{{ "{{" }} range $i, $sun := .GardenSunPath {{ "}}" }}{{ "{{" }} if or (eq $i 0) (eq $i 90) (eq $i 180) (eq $i 270) {{ "}}" }}<span>Day {{ "{{" }} $sun.Day {{ "}}" }} · {{ "{{" }} printf "%.0f" $sun.Hours {{ "}}" }}h daylight · azimuth {{ "{{" }} printf "%.0f" $sun.Azimuth {{ "}}" }}° · elevation {{ "{{" }} printf "%.0f" $sun.Elevation {{ "}}" }}°</span>{{ "{{" }} end {{ "}}" }}{{ "{{" }} end {{ "}}" }}</div>
+    </div></section>
+  </div>
+  <section class="grow-panel"><div class="grow-panel-heading"><div><h2>Bed occupancy timeline</h2><p>Each row occupies the bed from transplant through its clear date, including the reset buffer.</p></div></div>
+    {{ "{{" }} if .GardenSuccessions {{ "}}" }}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Crop</th><th>Bed</th><th>Occupied from → clear</th><th>Space</th><th>Rotation & risk</th></tr></thead><tbody>{{ "{{" }} range .GardenSuccessions {{ "}}" }}<tr><td><strong>{{ "{{" }} .CropName {{ "}}" }}</strong><span class="d-block small text-secondary">{{ "{{" }} .VarietyName {{ "}}" }}</span></td><td>{{ "{{" }} .BedName {{ "}}" }}</td><td>{{ "{{" }} formatTimestampMS .TransplantDate {{ "}}" }}<span class="d-block small text-secondary">clears {{ "{{" }} formatTimestampMS .BedClearDate {{ "}}" }}</span></td><td>{{ "{{" }} printf "%.1f" .BedMetres {{ "}}" }} m</td><td>{{ "{{" }} if .ConflictReason {{ "}}" }}<span class="badge text-bg-danger">{{ "{{" }} .ConflictReason {{ "}}" }}</span>{{ "{{" }} else if .Covered {{ "}}" }}<span class="badge text-bg-info">Cover planned</span>{{ "{{" }} else {{ "}}" }}Open field{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .PersephoneHold {{ "}}" }}<span class="badge text-bg-primary">Established before low light</span>{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .RotationConflict {{ "}}" }}<span class="d-block small text-danger">Crop family repeats too soon</span>{{ "{{" }} end {{ "}}" }}</td></tr>{{ "{{" }} end {{ "}}" }}</tbody></table></div>{{ "{{" }} else {{ "}}" }}<p class="text-secondary mb-0">No planting plan for this farm yet.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+</div>
+<style>
+  .grow-panel { padding: 1rem; background: #fff; border: 1px solid #e0e8dd; border-radius: 1rem; box-shadow: 0 3px 12px rgba(26,55,34,.04); }
+  .garden-season-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; margin-bottom: .85rem; padding: .7rem .85rem; color: #405b48; background: #f1f7ee; border: 1px solid #dce8d7; border-radius: .75rem; font-size: .78rem; }
+  .garden-season-strip strong { color: #234c32; font-size: .9rem; }
+  .garden-season-strip span { padding-left: .7rem; border-left: 1px solid #ccd9c8; }
+  .grow-panel-heading { display: flex; justify-content: space-between; align-items: start; gap: .6rem; margin-bottom: .85rem; }
+  .grow-panel-heading h2 { margin: 0; color: #214a31; font-size: 1.15rem; font-weight: 750; }
+  .grow-panel-heading p { margin: .25rem 0 0; color: #718076; font-size: .8rem; }
+  .grow-map-scroll { overflow: auto; border: 1px solid #e1e9dd; border-radius: .7rem; }
+  .grow-bed-map { display: block; width: 100%; min-width: 430px; background: #f5f8f2; }
+  .grow-bed-list { display: grid; gap: .3rem; margin-top: .7rem; color: #5b6d60; font-size: .75rem; }
+  .grow-daylight-chart { display: block; width: 100%; height: auto; overflow: visible; }
+  .grow-chart-labels { display: flex; justify-content: space-between; color: #76847a; font-size: .68rem; }
+  .grow-sun-samples { display: grid; gap: .3rem; margin-top: .8rem; padding-top: .65rem; border-top: 1px solid #edf1eb; color: #5d7062; font-size: .72rem; }
+  .grow-sun-samples strong { color: #31583a; }
+  @media (max-width: 260px) { .grow-panel { padding: .55rem; border-radius: .65rem; } .grow-panel-heading h2 { font-size: .95rem; } .grow-panel-heading p { font-size: .68rem; } .grow-bed-map { min-width: 300px; } .garden-season-strip { padding: .5rem; gap: .3rem; font-size: .67rem; } .garden-season-strip span { padding-left: .4rem; } }
+</style>

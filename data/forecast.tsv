@@ -1,0 +1,6 @@
+forecast_id	farm_id	forecast_date	minimum_celsius	maximum_celsius	rain_millimetres	summary	last_update
+1	1	2026-12-13 12:00:00	-7	1	0.0	Hard freeze overnight; check cold frames and secure covers	2026-12-12 08:00:00
+2	1	2026-12-15 12:00:00	-2	4	0.5	Dry and cold; check winter greens and water under cover	2026-12-12 08:00:00
+3	2	2026-12-14 12:00:00	1	8	0.0	Dry spell; inspect tunnels and water overwintering crops	2026-12-12 08:00:00
+4	3	2026-12-16 12:00:00	-4	3	0.0	Cold wind; check row-cover edges and protected beds	2026-12-12 08:00:00
+5	3	2026-12-18 12:00:00	2	31	0.0	Unexpected warm spell; vent the unheated house midday	2026-12-12 08:00:00

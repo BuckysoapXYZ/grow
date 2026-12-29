@@ -1,0 +1,21 @@
+# CI of the grow repository: grace's build workflow checks, lints, builds and releases it
+# (grace/templates/domain-ci.yml).
+name: build
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  # Rebuild main without a commit: gh workflow run build --ref main
+  workflow_dispatch:
+jobs:
+  build:
+    permissions: {contents: write, packages: write, pull-requests: write, id-token: write, attestations: write}
+    uses: BuckysoapXYZ/grace/.github/workflows/build.yml@v1
+    with:
+      domain: grow
+      accept-scope: true   # the contract publishes up/shared scopes
+    secrets:
+      BUCKYSOAP_TOKEN: ${{ secrets.BUCKYSOAP_TOKEN }}

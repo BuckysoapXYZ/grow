@@ -1,0 +1,202 @@
+{{ $entity := . }}
+<div id="content" class="wasm-transition">
+    <!-- Headers and actions live in the global header -->
+
+    <div class="card shadow-sm border-0 overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-primary">{{ .Name }} List</h6>
+            <div class="d-flex gap-2">
+                {{ "{{" }} if .PrevPageToken {{ "}}" }}
+                    <a href="?token={{ "{{" }} .PrevPageToken {{ "}}" }}" data-action="navigate" data-path="?token={{ "{{" }} .PrevPageToken {{ "}}" }}" class="btn btn-xs btn-outline-primary" title="Previous Page">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                {{ "{{" }} end {{ "}}" }}
+                {{ "{{" }} if .NextPageToken {{ "}}" }}
+                    <a href="?token={{ "{{" }} .NextPageToken {{ "}}" }}" data-action="navigate" data-path="?token={{ "{{" }} .NextPageToken {{ "}}" }}" class="btn btn-xs btn-outline-primary" title="Next Page">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                {{ "{{" }} end {{ "}}" }}
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table-meta mb-0">
+                <thead>
+                    <tr>
+                        {{- $colIdx := 0 }}
+                        {{- range .Type.UiFields }}
+                        {{- if and (not .Type.IsRay) (or (eq .Params "") (ne .ColumnDisplay "")) }}
+                        <th class="{{ if eq $colIdx 0 }}sticky-col{{ end }} py-3 px-4 text-uppercase small fw-bold text-muted border-bottom-0" style="cursor: pointer; background-color: #f8f9fa;" data-action="navigate" data-path="?token={{ "{{" }} ($.Token.ToggledSort `{{ snake .Name }}`).Encode {{ "}}" }}">
+                            <div class="d-flex align-items-center justify-content-between">
+                                {{ .DisplayName }}
+                                <div class="d-flex align-items-center">
+                                    {{ "{{" }} $rank := sortRank $.Token.Sort `{{ snake .Name }}` {{ "}}" }}
+                                    {{ "{{" }} if gt $rank 0 {{ "}}" }}
+                                        <span class="badge rounded-pill bg-primary me-1" style="font-size: 0.6rem;">{{ "{{" }} $rank {{ "}}" }}</span>
+                                        {{ "{{" }} if eq (sortDir $.Token.Sort `{{ snake .Name }}`) "asc" {{ "}}" }}
+                                            <i class="bi bi-caret-up-fill text-primary"></i>
+                                        {{ "{{" }} else {{ "}}" }}
+                                            <i class="bi bi-caret-down-fill text-primary"></i>
+                                        {{ "{{" }} end {{ "}}" }}
+                                    {{ "{{" }} else {{ "}}" }}
+                                        <i class="bi bi-caret-up text-muted opacity-25"></i>
+                                    {{ "{{" }} end {{ "}}" }}
+                                </div>
+                            </div>
+                        </th>
+                        {{- $colIdx = add $colIdx 1 }}
+                        {{- end }}
+                        {{- end }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ "{{" }} range $item := .Items {{ "}}" }}
+                    <tr class="align-middle">
+                        {{- $tdIdx := 0 }}
+                        {{- range .Type.UiFields }}
+                        {{- if and (not .Type.IsRay) (or (eq .Params "") (ne .ColumnDisplay "")) }}
+                        <td class="{{ if eq $tdIdx 0 }}sticky-col{{ end }} py-3 px-4 {{ if or (eq .Name "ID") (eq .Name "CreatedAt") (eq .Name "UpdatedAt") }}field-metadata{{ end }} mono">
+                            {{- if eq $tdIdx 0 }}
+                            <div class="d-flex align-items-center">
+                                {{- if and (ne .ColumnDisplay "") (ne .RelationshipTarget "") }}
+                                {{ "{{" }} $rel := $item.{{ .RelationshipTarget }} {{ "}}" }}
+                                {{ "{{" }} if $rel {{ "}}" }}
+                                <span class="mono entity-ref fw-medium text-primary" data-entity="{{ snake .RelationshipTarget }}" data-id="{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}">{{ "{{" }} $rel.{{ public .ColumnDisplay }} {{ "}}" }}</span>
+                                {{ "{{" }} else {{ "}}" }}
+                                <span class="mono">{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}</span>
+                                {{ "{{" }} end {{ "}}" }}
+                                {{- else }}
+                                <span class="mono fw-medium">{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}</span>
+                                {{- end }}
+                            </div>
+                            <div class="id-popup shadow-lg rounded-3 border">
+                                <div class="small fw-bold border-bottom mb-2 pb-1 d-flex justify-content-between align-items-center">
+                                    <span class="text-primary">{{ .DisplayName }} Details</span>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-light p-1 rounded-circle" onclick="{{ $entity.Moves.View.Navigate }}" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-light p-1 rounded-circle" onclick="{{ $entity.Moves.Edit.Navigate }}" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                {{- range $f := $entity.Type.UiFields }}
+                                {{- if and (not $f.Type.IsRay) (or (eq $f.Params "") (ne $f.ColumnDisplay "")) }}
+                                <div class="d-flex justify-content-between gap-3 mb-1">
+                                    <span class="text-muted tiny text-uppercase">{{ $f.DisplayName }}</span>
+                                    <span class="tiny mono">
+                                        {{- if $f.Type.IsComplex -}}
+                                        {{- if ne $f.ColumnDisplay "" -}}
+                                        {{ "{{" }} if $item.{{ public $f.Name }} {{ "}}" }}{{ "{{" }} $item.{{ public $f.Name }}.{{ $f.ColumnDisplay }} {{ "}}" }}{{ "{{" }} else {{ "}}" }}-{{ "{{" }} end {{ "}}" }}
+                                        {{- else -}}
+                                        {{ "{{" }} if $item.{{ public $f.Name }} {{ "}}" }}{{ "{{" }} $item.{{ public $f.Name }}.{{ public $f.Type.FirstField.Name }} {{ "}}" }}{{ "{{" }} else {{ "}}" }}-{{ "{{" }} end {{ "}}" }}
+                                        {{- end -}}
+                                        {{- else if and (ne $f.ColumnDisplay "") (contains $f.ColumnDisplay "{{") (ne $f.RelationshipTarget "") -}}
+                                        {{- $relFieldName := "" }}
+                                        {{- range $entity.Type.Fields }}
+                                        {{- if eq .Name $f.RelationshipTarget }}
+                                        {{- $relFieldName = .Type.FirstField.Name }}
+                                        {{- end }}
+                                        {{- end }}
+                                        {{ "{{" }} $rel := $item.{{ $f.RelationshipTarget }} {{ "}}" }}{{ "{{" }} if $rel {{ "}}" }}{{ "{{" }} $rel.{{ public $relFieldName }} {{ "}}" }}{{ "{{" }} else {{ "}}" }}-{{ "{{" }} end {{ "}}" }}
+                                        {{- else if and (ne $f.ColumnDisplay "") (contains $f.ColumnDisplay ".") -}}
+                                        {{ "{{" }} $item.{{ $f.ColumnDisplay }} {{ "}}" }}
+                                        {{- else -}}
+                                        {{ "{{" }} $item.{{ public $f.Name }} {{ "}}" }}
+                                        {{- end -}}
+                                    </span>
+                                </div>
+                                {{- end }}
+                                {{- end }}
+                            </div>
+                            {{- else }}
+                            {{- if .Type.IsComplex }}
+                            {{ "{{" }} if $item.{{ public .Name }} {{ "}}" }}
+                            {{- if ne .ColumnDisplay "" }}
+                            <span class="field-metadata mono">{{ "{{" }} $item.{{ public .Name }}.{{ .ColumnDisplay }} {{ "}}" }}</span>
+                            {{- else }}
+                            <span class="field-metadata mono">{{ "{{" }} $item.{{ public .Name }}.{{ public .Type.FirstField.Name }} {{ "}}" }}</span>
+                            {{- end }}
+                            {{ "{{" }} else {{ "}}" }}
+                            <span class="text-muted small">-</span>
+                            {{ "{{" }} end {{ "}}" }}
+                            {{- else }}
+                            {{- if and (ne .ColumnDisplay "") (ne .RelationshipTarget "") }}
+                            {{- $relTarget := .RelationshipTarget }}
+                            {{- $relFieldName := "" }}
+                            {{- range $entity.Type.Fields }}
+                            {{- if eq .Name $relTarget }}
+                            {{- $relFieldName = .Type.FirstField.Name }}
+                            {{- end }}
+                            {{- end }}
+                            {{ "{{" }} $rel := $item.{{ .RelationshipTarget }} {{ "}}" }}
+                            {{ "{{" }} if $rel {{ "}}" }}
+                            <span class="mono entity-ref text-decoration-none border-bottom border-primary border-opacity-25" data-entity="{{ snake .RelationshipTarget }}" data-id="{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}" style="cursor: help;" title="ID: {{ "{{" }} $item.{{ public .Name }} {{ "}}" }}">{{- if contains .ColumnDisplay "{{" }}{{ "{{" }} $rel.{{ public $relFieldName }} {{ "}}" }}{{- else }}{{ "{{" }} $rel.{{ public .ColumnDisplay }} {{ "}}" }}{{- end }}</span>
+                            {{ "{{" }} else {{ "}}" }}
+                            <span class="mono text-muted">-</span>
+                            {{ "{{" }} end {{ "}}" }}
+                            {{- else if and (ne .ColumnDisplay "") (contains .ColumnDisplay ".") }}
+                            <span class="mono">{{ "{{" }} $item.{{ .ColumnDisplay }} {{ "}}" }}</span>
+                            {{- else if eq .ColumnFormat "timestamp_ms" }}
+                            <span class="mono text-muted" title="{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}" style="cursor: help;">{{ "{{" }} formatTimestampMS $item.{{ public .Name }} {{ "}}" }}</span>
+                            {{- else if eq .ColumnFormat "phone" }}
+                            <span class="mono">{{ "{{" }} formatPhone $item.{{ public .Name }} {{ "}}" }}</span>
+                            {{- else if eq .ColumnFormat "currency" }}
+                            <span class="mono fw-bold text-success">{{ "{{" }} formatCurrency $item.{{ public .Name }} {{ "}}" }}</span>
+                            {{- else }}
+                            <span class="mono">{{ "{{" }} $item.{{ public .Name }} {{ "}}" }}</span>
+                            {{- end }}
+                            {{- end }}
+                            {{- end }}
+                        </td>
+                        {{- $tdIdx = add $tdIdx 1 }}
+                        {{- end }}
+                        {{- end }}
+                    </tr>
+                    {{ "{{" }} end {{ "}}" }}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-light border-top p-3 d-flex justify-content-between align-items-center">
+            <div class="small text-muted">
+                Showing <span class="fw-bold text-dark">{{ "{{" }} .Token.Offset {{ "}}" }}</span> to <span class="fw-bold text-dark">{{ "{{" }} add .Token.Offset (len .Items) {{ "}}" }}</span>
+            </div>
+            <div class="d-flex gap-2">
+                {{ "{{" }} if .PrevPageToken {{ "}}" }}
+                <a href="?token={{ "{{" }} .PrevPageToken {{ "}}" }}" data-action="navigate" data-path="?token={{ "{{" }} .PrevPageToken {{ "}}" }}" class="btn btn-sm btn-white border px-3 shadow-sm">
+                   <i class="bi bi-chevron-left me-1"></i> Previous
+                </a>
+                {{ "{{" }} else {{ "}}" }}
+                <button class="btn btn-sm btn-light border px-3 opacity-50" disabled>
+                    <i class="bi bi-chevron-left me-1"></i> Previous
+                </button>
+                {{ "{{" }} end {{ "}}" }}
+
+                {{ "{{" }} if .NextPageToken {{ "}}" }}
+                <a href="?token={{ "{{" }} .NextPageToken {{ "}}" }}" data-action="navigate" data-path="?token={{ "{{" }} .NextPageToken {{ "}}" }}" class="btn btn-sm btn-white border px-3 shadow-sm">
+                    Next <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+                {{ "{{" }} else {{ "}}" }}
+                <button class="btn btn-sm btn-light border px-3 opacity-50" disabled>
+                    Next <i class="bi bi-chevron-right ms-1"></i>
+                </button>
+                {{ "{{" }} end {{ "}}" }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // core only: the SSR list handler sizes the page from ?length=. Edge passes
+        // the viewport page size to the WASM List binding directly; reloading the
+        // edge shell here would re-boot the runtime on every list render.
+        if (window.IsEdge) return;
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.has('length') && !urlParams.has('token')) {
+            const pageSize = window.calcPageSize ? window.calcPageSize() : Math.max(10, Math.floor((window.innerHeight - 160) / 44));
+            urlParams.set('length', pageSize);
+            window.location.search = urlParams.toString();
+        }
+    })();
+</script>

@@ -1,0 +1,24 @@
+{{/* @page: ChoreCreatePage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading"><div><p class="grow-eyebrow">Work record</p><h1>Complete scheduled work</h1><p>Confirm the task details, then save the completion to the farm record book.</p></div></header>
+  {{ "{{" }} if .SelectedTask {{ "}}" }}
+  <article class="grow-task-card grow-task-review">
+    <div class="grow-task-date"><span>{{ "{{" }} formatTimestampMS .SelectedTask.TargetDate {{ "}}" }}</span><small>{{ "{{" }} .SelectedTask.TaskKind {{ "}}" }}</small></div>
+    <div class="grow-task-main"><h2>{{ "{{" }} .SelectedTask.Title {{ "}}" }}</h2><p>{{ "{{" }} .SelectedTask.Description {{ "}}" }}</p>
+      {{ "{{" }} if .SelectedTask.CropName {{ "}}" }}<div class="grow-task-meta">{{ "{{" }} .SelectedTask.CropName {{ "}}" }}{{ "{{" }} if .SelectedTask.VarietyName {{ "}}" }} · {{ "{{" }} .SelectedTask.VarietyName {{ "}}" }}{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .SelectedTask.BedName {{ "}}" }} · {{ "{{" }} .SelectedTask.BedName {{ "}}" }}{{ "{{" }} end {{ "}}" }}</div>{{ "{{" }} end {{ "}}" }}
+      <div class="grow-task-assignee"><i class="bi bi-person-circle me-1"></i>{{ "{{" }} .SelectedTask.AssigneeName {{ "}}" }}</div>
+    </div>
+  </article>
+  <form class="grow-complete-form" onsubmit="return false;">
+    <input type="hidden" data-field="task_key" value="{{ "{{" }} .SelectedTask.TaskKey {{ "}}" }}">
+    <input type="hidden" data-field="farm_id" data-type="int" value="{{ "{{" }} .SelectedTask.FarmID {{ "}}" }}">
+    <input type="hidden" data-field="member_id" data-type="int" value="{{ "{{" }} .SelectedTask.MemberID {{ "}}" }}">
+    <input type="hidden" data-field="title" value="{{ "{{" }} .SelectedTask.Title {{ "}}" }}">
+    <input type="hidden" data-field="target_date" value="{{ "{{" }} .SelectedTask.TargetDate.Format "2006-01-02T15:04:05Z07:00" {{ "}}" }}">
+    {{ range .Transitions }}{{ if eq .Name "Done" }}
+    <button class="btn btn-success btn-lg" type="button" onclick="{{ .Navigate }}; return false;"><i class="bi bi-check2-circle me-2"></i>Mark this work complete</button>
+    {{ end }}{{ end }}
+    {{ range .Transitions }}{{ if eq .Name "Today" }}<a class="btn btn-link" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Cancel</a>{{ end }}{{ end }}
+  </form>
+  {{ "{{" }} else {{ "}}" }}<div class="alert alert-warning">This task is no longer available. Return to Today and refresh the schedule.</div>{{ "{{" }} end {{ "}}" }}
+</div>

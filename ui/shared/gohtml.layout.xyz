@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{{ "{{" }} if eq .Domain "meta" {{ "}}" }}buckysoap.xyz{{ "{{" }} else {{ "}}" }}{{ "{{" }} .Project {{ "}}" }}{{ "{{" }} end {{ "}}" }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="/meta-assets/theme.css" rel="stylesheet">
+  <style>
+    .entity-ref {
+      cursor: pointer;
+      color: inherit;
+    }
+    .entity-ref:hover {
+      text-decoration: underline;
+      color: #0d6efd;
+    }
+    #app-popup a:hover {
+      background-color: #f5f5f5;
+    }
+    body.mode-model #breadcrumb-meta {
+      display: inline;
+    }
+    #breadcrumb-meta {
+      display: none;
+    }
+    .bucky-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      z-index: 10001;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    .bucky-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+    body.grow-app { width: 100%; min-width: 0; margin: 0; overflow-x: hidden; background: #f4f0e5; color: #344536; }
+    body.grow-app .meta-layout { display: grid !important; width: 100%; max-width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: 64px minmax(0, 1fr); min-height: 100vh; }
+    body.grow-app #header { grid-column: 1 / -1; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box; height: 64px; padding: 0 1.25rem; gap: 1rem; background: #fbf8ef; border-bottom: 1px solid #e6decc; box-shadow: 0 2px 12px rgba(68, 61, 38, .04); z-index: 20; }
+    body.grow-app #sidebar { display: none !important; grid-column: 1; grid-row: 2; background: #f8f5eb; border-right: 1px solid #e6decc; }
+    body.grow-app #main-content { grid-column: 1; grid-row: 2; min-width: 0; max-width: 100%; width: auto !important; margin: 0 !important; padding-bottom: 1rem; }
+    body.grow-app #app { width: min(100%, 1240px); max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 1.25rem; }
+    body.grow-app.admin-mode .meta-layout { grid-template-columns: 248px minmax(0, 1fr); }
+    body.grow-app.admin-mode #sidebar { display: flex !important; }
+    body.grow-app.admin-mode #main-content { grid-column: 2; }
+    body.grow-app .sidebar-footer { background: #f2eedf !important; }
+    .grow-brand { color: #3b6542; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+    .grow-top-nav { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
+    .grow-top-nav a, .grow-bottom-nav a { color: #4a5e50; text-decoration: none; font-weight: 650; }
+    .grow-top-nav a { padding: .55rem .7rem; border-radius: .7rem; font-size: .9rem; white-space: nowrap; }
+    .grow-top-nav a:hover, .grow-top-nav a[aria-current="page"] { background: #e9eddc; color: #3a6441; }
+    .grow-admin-toggle { display: none; }
+    .grow-bottom-nav { display: none; }
+    body.grow-app #header .btn-outline-danger { display: none; }
+    body.grow-app #grace-tmpl { display: none; }
+    @media (max-width: 1000px) {
+      .grow-top-nav { gap: 0; }
+      .grow-top-nav a { padding: .5rem .45rem; font-size: .82rem; }
+      body.grow-app #header { padding: 0 .75rem; }
+    }
+    @media (max-width: 767px) {
+      body.grow-app { width: 100vw !important; max-width: 100vw !important; }
+      body.grow-app .meta-layout { position: relative !important; left: 0 !important; transform: none !important; width: 100vw !important; max-width: 100vw !important; }
+      body.grow-app .meta-layout, body.grow-app.admin-mode .meta-layout { width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); }
+      body.grow-app #header { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; display: flex !important; align-items: center; justify-content: space-between; width: 100vw !important; height: 56px; padding: 0 .7rem; }
+      body.grow-app #main-content, body.grow-app.admin-mode #main-content { position: relative !important; left: 0 !important; transform: none !important; grid-column: 1; grid-row: 2; width: 100vw !important; min-width: 0; max-width: 100vw !important; padding: 0 0 calc(78px + env(safe-area-inset-bottom)); }
+      body.grow-app #app { width: 100vw !important; max-width: 100vw !important; margin: 0; padding: 0 !important; }
+      body.grow-app #app > #content { width: 100% !important; max-width: 100% !important; box-sizing: border-box; margin: 0 !important; }
+      body.grow-app #app > #content.grow-page { padding: .75rem; }
+      body.grow-app #app > #content.grow-home { padding: .3rem; }
+      body.grow-app #app > #content.grow-watch { padding: .3rem; }
+      body.grow-app.admin-mode #sidebar { display: none !important; }
+      .grow-top-nav { display: none; }
+      .grow-admin-toggle { display: none; }
+      body.grow-app.admin-mode .grow-admin-toggle { display: inline-flex; }
+      .grow-bottom-nav { position: fixed; inset: auto 0 0; z-index: 1000; display: grid; grid-template-columns: repeat(5, 1fr); padding: .35rem .2rem calc(.35rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid #dfe7dd; box-shadow: 0 -4px 18px rgba(32,54,38,.08); }
+      .grow-bottom-nav a { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; padding: .25rem .05rem; font-size: .66rem; }
+      .grow-bottom-nav i { font-size: 1.15rem; line-height: 1; }
+      .grow-bottom-nav a[aria-current="page"] { color: #17613c; }
+    }
+    @media (max-width: 260px) {
+      body.grow-app #header { height: 42px; min-height: 42px; }
+      body.grow-app .meta-layout { grid-template-rows: 42px minmax(0, 1fr); }
+      .grow-brand { font-size: .85rem; }
+      .grow-bottom-nav a { font-size: .52rem; }
+      .grow-bottom-nav i { font-size: .95rem; }
+      body.grow-app #app { padding: .4rem; }
+    }
+  </style>
+</head>
+<body class="mode-admin {{ if and .Workflow .Workflow.Root }}grow-app{{ end }}">
+  <div class="meta-layout">
+    <header id="header">
+      <div class="d-flex align-items-center">
+          <div class="sync-icon-container" title="Sync All" data-action="sync-all">
+              <svg id="sync-status" class="sync-icon sync-idle" viewBox="0 0 24 24">
+                  <path d="M21 12C21 16.9706 16.9706 21 12 21C9.69494 21 7.59227 20.1334 6 18.7083L3 16M3 12C3 7.02944 7.02944 3 12 3C14.3051 3 16.4077 3.86656 18 5.29167L21 8" />
+                  <path d="M3 21V16H8" />
+                  <path d="M21 3V8H16" />
+              </svg>
+          </div>
+          <span class="navbar-brand mb-0 h1 fs-6 mono d-flex align-items-center">
+{{- if and .Workflow .Workflow.Root }}
+              <span class="grow-brand">Grow</span><span class="ms-2 text-muted small">{{ "{{" }} .Header {{ "}}" }}</span>
+{{- else }}
+              {{ "{{" }} .Header {{ "}}" }}
+{{- end }}
+          </span>
+      </div>
+
+      <nav class="grow-top-nav" aria-label="Grow app">
+{{- if and .Workflow .Workflow.Root }}{{- range .Workflow.Root.Transitions }}{{- if eq .Placement "nav" }}
+        <a href="{{ "{{" }} $.BaseUrl {{ "}}" }}{{ .Href }}" onclick="{{ .Navigate }}; return false;" data-grow-path="{{ .Href }}">
+          <i class="bi bi-{{ .Icon }} me-1"></i>{{ .Label }}
+        </a>
+{{- end }}{{- end }}{{- end }}
+      </nav>
+
+      <div class="ms-auto d-flex align-items-center mono small">
+        <button id="admin-menu-toggle" class="grow-admin-toggle btn btn-sm btn-outline-success me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">Records</button>
+        <button class="btn btn-sm btn-outline-danger me-3" style="font-size: 10px;" data-action="reload">RESET</button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="d-flex flex-column">
+      <div id="sidebar-content" class="pt-3 mb-auto">
+        {{ "{{" }} .Sidebar {{ "}}" }}
+      </div>
+      <div class="sidebar-footer p-3 border-top bg-light">
+          <a id="sidebar-home-link" href="{{ "{{" }} .BaseUrl {{ "}}" }}/" class="text-decoration-none text-muted small d-flex align-items-center" data-action="navigate-model">
+              <i class="bi bi-cpu me-2"></i>
+              <span>{{ "{{" }} .Project {{ "}}" }} Hub</span>
+          </a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+      <div id="app" class="container-fluid">
+        {{ "{{" }} .Content {{ "}}" }}
+      </div>
+
+      <footer class="footer px-3 d-flex align-items-center justify-content-end mt-auto">
+      </footer>
+    </main>
+  </div>
+
+  <nav class="grow-bottom-nav" aria-label="Grow app tabs">
+{{- if and .Workflow .Workflow.Root }}{{- range .Workflow.Root.Transitions }}{{- if or (eq .Name "Today") (eq .Name "Plan") (eq .Name "Garden") (eq .Name "Market") (eq .Name "Watch") }}
+    <a href="{{ "{{" }} $.BaseUrl {{ "}}" }}{{ .Href }}" onclick="{{ .Navigate }}; return false;" data-grow-path="{{ .Href }}">
+      <i class="bi bi-{{ .Icon }}"></i><span>{{ .Label }}</span>
+    </a>
+{{- end }}{{- end }}{{- end }}
+  </nav>
+
+  <!-- Mobile Sidebar (Offcanvas) -->
+  <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title">Menu</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+       {{ "{{" }} .Sidebar {{ "}}" }}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/{{ "{{" }} .Domain {{ "}}" }}-assets/app.js?v={{ assetVersion }}"></script>
+  <script>
+    const entities = [{{- range .ComplexTypes }}"{{ .Name }}",{{- end }}];
+    const hubEntities = [{{- if .Hub }}{{- range .Hub.ComplexTypes }}"{{ .Name }}",{{- end }}{{- end }}];
+    window.initApp(entities, hubEntities, {{ "{{" }} .IsEdge {{ "}}" }});
+
+    function updateGrowMode() {
+      const path = window.routePath().replace(/\/$/, '') || '/';
+      const adminRoots = ['member', 'farm', 'farm_animal', 'bed', 'bed_rotation', 'growing_structure', 'soil_work', 'seed_vendor', 'crop_family', 'crop', 'variety', 'market_outlet', 'demand', 'forecast', 'seed_inventory', 'crop_plan', 'seeding', 'transplant', 'harvest', 'equipment', 'chore', 'event', 'seed_exchange', 'recipe', 'recipe_ingredient', 'pantry_donation'];
+      const first = path.split('/').filter(Boolean)[0] || '';
+      const admin = path === '/grow/admin' || path.startsWith('/grow/admin/') || adminRoots.some((name) => first === name);
+      document.body.classList.toggle('admin-mode', admin);
+      document.querySelectorAll('.grow-top-nav a, .grow-bottom-nav a').forEach((link) => {
+        const target = (link.dataset.growPath || '').replace(/\/$/, '') || '/';
+        if (target === path) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      });
+    }
+    if (document.body.classList.contains('grow-app')) {
+      updateGrowMode();
+      window.addEventListener('popstate', updateGrowMode);
+      window.addEventListener('hashchange', updateGrowMode);
+      const growNavigate = window.navigateTo;
+      if (growNavigate) window.navigateTo = function(path) { growNavigate(path); setTimeout(updateGrowMode, 40); };
+    }
+
+    // The breadcrumb's type crumb and its "+" are the current type's List and Create moves, looked up by the
+    // route's first segment: no crumb is a URL written here.
+    const crumbMoves = {
+{{- range .ComplexTypes }}
+      "{{ snake .Name }}": { list: "{{ .Moves.List.Href }}", create: "{{ .Moves.Create.Href }}" },
+{{- end }}
+    };
+
+    updateEntityLabel();
+    window.addEventListener('popstate', updateEntityLabel);
+    window.addEventListener('hashchange', updateEntityLabel);
+
+    function updateEntityLabel() {
+        const path = window.location.pathname;
+        const hash = window.location.hash;
+        const isMeta = path.includes('/meta') || hash.includes('/meta');
+        const parts = path.split('/').concat(hash.split('/')).filter(p => p && p !== 'fx' && p !== 'meta' && p !== 'admin' && p !== 'core' && p !== 'edge' && p !== 'data' && !p.startsWith('#'));
+
+        const entityContainer = document.getElementById('header-entity-container');
+        const plusContainer = document.getElementById('header-plus-container');
+        const moves = parts.length > 0 ? crumbMoves[parts[0]] : undefined;
+
+        if (!moves) {
+            if (entityContainer) entityContainer.innerHTML = '';
+            if (plusContainer) plusContainer.innerHTML = '';
+        } else {
+            const entity = parts[0];
+            const lowerCamel = entity.split('_').map((word, index) => {
+                if (index === 0) return word.toLowerCase();
+                return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+            }).join('');
+
+            if (entityContainer) entityContainer.innerHTML = ' / <a href="javascript:void(0)" data-action="navigate" data-path="' + moves.list + '" class="text-decoration-none text-dark">' + lowerCamel + '</a>';
+            if (plusContainer) {
+                if (parts.length === 1) {
+                    plusContainer.innerHTML = '<i class="bi bi-plus-lg cursor-pointer ms-1" style="font-size: 0.8rem; color: #111; vertical-align: middle;" data-action="navigate" data-path="' + moves.create + '" title="Create ' + lowerCamel.charAt(0).toUpperCase() + lowerCamel.slice(1) + '"></i>';
+                } else {
+                    plusContainer.innerHTML = '';
+                }
+            }
+        }
+    }
+
+    window.addEventListener('BuckyConflictEvent', function(e) {
+      const entity = e.detail.entity;
+      const entityName = entity.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+      const toast = document.createElement('div');
+      toast.className = 'bucky-toast';
+      toast.innerText = 'Warning: Your offline edits to ' + entityName + ' were overridden by a newer version from the server.';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 100);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 5000);
+    });
+  </script>
+  {{ "{{" }} if .IsEdge {{ "}}" }}
+  <script src="/{{ "{{" }} .Domain {{ "}}" }}-assets/wasm_exec.js"></script>
+  <script>window.bootEdge("/{{ "{{" }} .Domain {{ "}}" }}-assets/project.wasm").catch(e => console.error("[EDGE] boot failed:", e));</script>
+  {{ "{{" }} end {{ "}}" }}
+
+  <!-- grace template inspector: hover bottom-left to see which template to edit -->
+  <div id="grace-tmpl"
+       style="position:fixed;bottom:8px;left:8px;z-index:9999;opacity:.12;transition:opacity .15s;
+              font:11px/1.6 monospace;background:#111;color:#7f7;padding:4px 10px;border-radius:4px;
+              pointer-events:auto;cursor:default;white-space:nowrap"
+       onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=.12">
+    <span id="grace-tmpl-cmd"></span>
+  </div>
+  <script>
+  (function(){
+    var el = document.getElementById('grace-tmpl-cmd');
+    var project = '{{ "{{" }} .Project {{ "}}" }}';
+    function refresh() {
+      var p = window.routePath().split('/').filter(Boolean);
+      var t = !p.length ? 'home'
+            : p.length === 1 ? 'list'
+            : p[1] === 'edit' ? 'edit'
+            : p[1] === 'create' ? 'create'
+            : 'view';
+      el.textContent = './grace prompt ' + project + ' --ui ' + t + ' "..."';
+    }
+    refresh();
+    var _nav = window.navigateTo;
+    window.navigateTo = function(path) { if (_nav) _nav(path); setTimeout(refresh, 50); };
+    window.addEventListener('popstate', refresh);
+    window.addEventListener('hashchange', refresh);
+  })();
+  </script>
+</body>
+</html>

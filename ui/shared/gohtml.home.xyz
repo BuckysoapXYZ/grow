@@ -1,0 +1,68 @@
+{{- if and $.Workflow $.Workflow.Root }}
+<div id="content" class="grow-home">
+  <section class="grow-hero mb-4">
+    <div class="grow-hero-copy">
+      <p class="text-uppercase fw-bold small mb-2">A market-led garden, season by season</p>
+      <h1>Grow for the harvest your community needs.</h1>
+      <p class="lead mb-0">Plan successions, assign the work, and learn from every bed. Keep farm records local; share only the regional summaries you choose.</p>
+    </div>
+    <div class="grow-hero-mark" aria-hidden="true"><i class="bi bi-flower3"></i><span>seed<br>to share</span></div>
+  </section>
+
+  <section class="grow-flow row g-3 mb-4" aria-label="How Grow works">
+    <div class="col-12 col-md-4"><article class="grow-step"><span>01</span><h2>Start with demand</h2><p>Record what your market, CSA, or neighbors need each week.</p></article></div>
+    <div class="col-12 col-md-4"><article class="grow-step"><span>02</span><h2>Plan successions</h2><p>Turn harvest windows into sowing dates, bed space, trays, and cover plans.</p></article></div>
+    <div class="col-12 col-md-4"><article class="grow-step"><span>03</span><h2>Share the work</h2><p>Give volunteers clear chores shaped by frost risk, rainfall, and daylight.</p></article></div>
+  </section>
+
+  <section aria-labelledby="grow-workflows-title">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-3">
+      <div><p class="text-uppercase text-success small fw-bold mb-1">Your growing season</p><h2 id="grow-workflows-title" class="h3 mb-0">Choose a view</h2></div>
+      <span class="small text-secondary d-none d-sm-inline">Built for the field, not just the office</span>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+      {{- range .Workflow.Root.Transitions }}{{- if and (eq .Placement "nav") (ne .Name "Admin") }}
+      <div class="col"><a class="grow-work-card" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">
+        <span class="grow-work-icon"><i class="bi bi-{{ .Icon }}"></i></span><span><strong>{{ .Label }}</strong><small>Open this part of your farm plan</small></span><i class="bi bi-arrow-up-right ms-auto"></i>
+      </a></div>
+      {{- end }}{{- end }}
+    </div>
+  </section>
+
+  <section class="grow-admin-invite mt-4">
+    <div><strong>Need to change the records?</strong><p class="mb-0 small">Farm, bed, variety, market, forecast, and harvest tables are grouped in one admin area.</p></div>
+    {{- range .Workflow.Root.Transitions }}{{- if eq .Name "Admin" }}
+    <a class="btn btn-outline-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;"><i class="bi bi-gear me-2"></i>Open admin</a>
+    {{- end }}{{- end }}
+  </section>
+</div>
+{{- else }}
+<div id="content" class="container mt-4">
+  <h1 class="h3">Local data hub</h1>
+  <p class="text-secondary">Site records and metadata remain on this machine and are managed by the site owner.</p>
+</div>
+{{- end }}
+
+<style>
+  .grow-home { max-width: 1180px; margin: 0 auto; padding: 1.4rem; }
+  .grow-hero { position: relative; overflow: hidden; min-height: 270px; display: flex; align-items: center; padding: clamp(1.4rem, 5vw, 3.5rem); border-radius: 1.5rem; color: #fff; background: linear-gradient(115deg, #173f2b, #36724a 68%, #739a54); }
+  .grow-hero-copy { max-width: 710px; position: relative; z-index: 1; }
+  .grow-hero-copy > p:first-child { color: #cce5bd; letter-spacing: .12em; }
+  .grow-hero h1 { max-width: 680px; font-size: clamp(2.1rem, 5vw, 4.1rem); line-height: 1.03; font-weight: 800; letter-spacing: -.045em; }
+  .grow-hero .lead { max-width: 650px; color: #e2efde; font-size: clamp(1rem, 2vw, 1.25rem); }
+  .grow-hero-mark { position: absolute; right: 7%; bottom: -34px; display: grid; place-items: center; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: rgba(255,255,255,.18); transform: rotate(-12deg); }
+  .grow-hero-mark i { position: absolute; font-size: 9rem; }
+  .grow-hero-mark span { position: relative; color: #f0f7ea; font-size: 1rem; text-align: center; font-weight: 700; }
+  .grow-step { height: 100%; padding: 1.2rem; background: #fff; border: 1px solid #e1e9df; border-radius: 1rem; }
+  .grow-step > span { color: #6b955d; font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
+  .grow-step h2 { margin: .55rem 0; color: #1a4b31; font-size: 1.15rem; }
+  .grow-step p { margin: 0; color: #607066; }
+  .grow-work-card { display: flex; align-items: center; gap: .9rem; height: 100%; padding: 1rem; color: #284234; background: #fff; border: 1px solid #dfe8dc; border-radius: .95rem; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .grow-work-card:hover { color: #174b32; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(32,54,38,.09); }
+  .grow-work-card strong, .grow-work-card small { display: block; }
+  .grow-work-card small { margin-top: .2rem; color: #728076; }
+  .grow-work-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; color: #276241; background: #edf5ed; border-radius: .8rem; font-size: 1.25rem; }
+  .grow-admin-invite { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; background: #f7faf6; border: 1px solid #e0e8df; border-radius: 1rem; }
+  @media (max-width: 420px) { .grow-home { padding: .3rem; } .grow-hero { min-height: 230px; padding: 1.25rem; border-radius: 1rem; } .grow-hero-mark { right: -56px; opacity: .6; } .grow-admin-invite { align-items: flex-start; flex-direction: column; } }
+  @media (max-width: 260px) { .grow-hero { min-height: 180px; padding: .8rem; } .grow-hero h1 { font-size: 1.65rem; } .grow-hero-mark { display: none; } .grow-work-card { padding: .55rem; gap: .5rem; } .grow-work-card small { display: none; } .grow-work-icon { flex-basis: 30px; height: 30px; font-size: 1rem; } }
+</style>

@@ -1,0 +1,4 @@
+farm_id	member_id	name	location	latitude	longitude	plan_margin	nursery_trays	row_cover_metres	compost_kg	reset_buffer_days	first_frost_date	last_frost_date	last_update
+1	1	North Ridge Community Garden	Millbrook, Zone 5b	41.79	-73.69	1.15	12	18	180	7	2027-09-25 00:00:00	2027-04-15 00:00:00	2026-12-01 08:00:00
+2	2	Riverbend Market Farm	River Valley, Zone 6a	40.20	-75.00	1.10	8	10	500	5	2027-10-10 00:00:00	2027-04-22 00:00:00	2026-12-01 08:00:00
+3	2	Cedar Hill Community Plot	North Valley, Zone 5b	42.10	-72.60	1.20	10	24	300	7	2027-09-30 00:00:00	2027-04-18 00:00:00	2026-12-01 08:00:00

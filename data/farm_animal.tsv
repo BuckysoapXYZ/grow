@@ -1,0 +1,5 @@
+farm_animal_id	farm_id	name	species	breed	last_update
+1	1	Rosie	Cow	Holstein	2025-03-01 08:00:00
+2	1	Benny	Goat	Nubian	2025-03-01 08:00:00
+3	1	Hen Flock	Chicken	Rhode Island Red	2025-03-01 08:00:00
+4	2	Pepper	Goat	Alpine	2025-03-01 08:00:00

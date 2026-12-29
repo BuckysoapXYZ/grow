@@ -1,0 +1,9 @@
+transplant_id	seeding_id	bed_id	transplant_date	spacing	row_count	notes	last_update
+1	1	1	2025-05-15 07:00:00	24	2	Staked with bamboo canes	2025-05-15 07:00:00
+2	2	2	2025-05-15 07:00:00	18	3	Caged for support	2025-05-15 07:00:00
+3	3	3	2025-05-20 07:00:00	24	2	Trellised on wire	2025-05-20 07:00:00
+4	4	4	2025-05-25 07:00:00	18	2	Mulched with straw	2025-05-25 07:00:00
+5	5	3	2025-05-10 07:00:00	12	4	Direct-seeded side by side with transplants	2025-05-10 07:00:00
+6	6	4	2025-08-20 07:00:00	12	4	Fall succession planting	2025-08-20 07:00:00
+7	7	7	2025-08-26 07:00:00	12	4	Cold-frame succession planting for winter harvest	2025-08-26 07:00:00
+8	8	8	2025-09-09 07:00:00	8	4	Succession lettuce under unheated cover	2025-09-09 07:00:00

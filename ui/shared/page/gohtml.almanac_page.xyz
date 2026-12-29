@@ -1,0 +1,95 @@
+{{/* @page: AlmanacPage */}}
+<div id="content" class="grow-almanac">
+  <header class="almanac-masthead">
+    <div><p class="almanac-kicker">The Saco field letter · week {{ "{{" }} .CurrentISOWeek {{ "}}" }} / {{ "{{" }} .AlmanacYear {{ "}}" }}</p><h1>What the season is offering</h1><p>A locally kept, community-editable guide to harvests, kitchen planning, and careful foraging.</p></div>
+    <span class="almanac-stamp" aria-hidden="true">field<br>notes</span>
+  </header>
+
+  <section class="garden-season-brief" aria-label="Garden harvest and winter daylight outlook">
+    <article><small>Daylight today</small><strong>{{ "{{" }} printf "%.1f" .AlmanacDayLength {{ "}}" }} hours</strong>{{ "{{" }} if .AlmanacPersephoneWindow {{ "}}" }}<span>Under 10 hours · plant growth slows</span>{{ "{{" }} if and .AlmanacPersephoneHasStart .AlmanacPersephoneHasEnd {{ "}}" }}<span>Window began {{ "{{" }} formatTimestampMS .AlmanacPersephoneStart {{ "}}" }} · daylight rises above 10 hours around {{ "{{" }} formatTimestampMS .AlmanacPersephoneEnd {{ "}}" }}</span>{{ "{{" }} else {{ "}}" }}<span>No day-length crossing was found in the last or next 12 months; seasonal timing cannot be estimated here.</span>{{ "{{" }} end {{ "}}" }}{{ "{{" }} else {{ "}}" }}<span>Outside the Persephone window</span>{{ "{{" }} end {{ "}}" }}</article>
+    <article><small>Coming in · next 30 days</small><strong>{{ "{{" }} len .GardenComingIn {{ "}}" }} crops</strong>{{ "{{" }} range .GardenComingIn {{ "}}" }}<span>{{ "{{" }} .CropName {{ "}}" }} · {{ "{{" }} formatTimestampMS .FirstHarvestDate {{ "}}" }}</span>{{ "{{" }} end {{ "}}" }}</article>
+    <article><small>At peak · harvesting now</small><strong>{{ "{{" }} len .GardenAtPeak {{ "}}" }} crops</strong>{{ "{{" }} range .GardenAtPeak {{ "}}" }}<span>{{ "{{" }} .CropName {{ "}}" }} · {{ "{{" }} .BedName {{ "}}" }}</span>{{ "{{" }} end {{ "}}" }}</article>
+    <article><small>Fading · finish soon</small><strong>{{ "{{" }} len .GardenFading {{ "}}" }} crops</strong>{{ "{{" }} range .GardenFading {{ "}}" }}<span>{{ "{{" }} .CropName {{ "}}" }} · clear by {{ "{{" }} formatTimestampMS .LastHarvestDate {{ "}}" }}</span>{{ "{{" }} end {{ "}}" }}</article>
+  </section>
+
+  <aside class="almanac-editorial"><span class="almanac-sprig" aria-hidden="true">✳</span><p>Seasonal scores are a calendar estimate—not observed inventory. Weather, cultivar, microclimate, habitat, and land access change what is actually available.</p></aside>
+
+  <section class="almanac-phase" aria-labelledby="coming-title">
+    <div class="almanac-section-heading"><span>01</span><div><h2 id="coming-title">Coming into season</h2><p>Gathering momentum in the local calendar.</p></div></div>
+    {{ "{{" }} if .ComingIn {{ "}}" }}<div class="almanac-card-grid">
+      {{ "{{" }} range $plant := .ComingIn {{ "}}" }}<article class="almanac-card">
+        <div class="almanac-card-top"><span class="almanac-kind">{{ "{{" }} $plant.Kind {{ "}}" }}</span><span class="almanac-trend">↑ {{ "{{" }} printf "%.2f" $plant.Momentum {{ "}}" }}</span></div>
+        <h3>{{ "{{" }} $plant.Name {{ "}}" }}</h3><p class="almanac-latin">{{ "{{" }} $plant.LatinName {{ "}}" }}</p>
+        <p>{{ "{{" }} $plant.HarvestTiming {{ "}}" }}</p>
+        {{ "{{" }} if $plant.Uses {{ "}}" }}<p class="almanac-uses">{{ "{{" }} $plant.Uses {{ "}}" }}</p>{{ "{{" }} else {{ "}}" }}<p class="almanac-uses">Open the monograph for source-backed plant notes and actions.</p>{{ "{{" }} end {{ "}}" }}
+        {{ "{{" }} if $plant.Safety {{ "}}" }}<p class="almanac-safety">{{ "{{" }} $plant.Safety {{ "}}" }}</p>{{ "{{" }} end {{ "}}" }}
+        {{ range .Transitions }}{{ if eq .Name "ViewAlly" }}<input type="hidden" data-field="ally_id" value="{{ "{{" }} $plant.AllyID {{ "}}" }}"><button class="almanac-link" type="button" onclick="{{ .Navigate }}; return false;">Read the monograph <span aria-hidden="true">↗</span></button>{{ end }}{{ end }}
+      </article>{{ "{{" }} end {{ "}}" }}
+    </div>{{ "{{" }} else {{ "}}" }}<p class="almanac-quiet">Nothing is entering its main harvest window this week; browse the annual calendar below.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+
+  <section class="almanac-phase" aria-labelledby="peak-title">
+    <div class="almanac-section-heading"><span>02</span><div><h2 id="peak-title">At its heart</h2><p>Steady seasonal windows to plan around.</p></div></div>
+    {{ "{{" }} if .AtPeak {{ "}}" }}<div class="almanac-list">
+      {{ "{{" }} range $plant := .AtPeak {{ "}}" }}<article class="almanac-list-row"><div><span class="almanac-kind">{{ "{{" }} $plant.Kind {{ "}}" }}</span><h3>{{ "{{" }} $plant.Name {{ "}}" }}</h3><p>{{ "{{" }} $plant.HarvestTiming {{ "}}" }}</p></div><div class="almanac-list-note">{{ "{{" }} if $plant.Uses {{ "}}" }}{{ "{{" }} $plant.Uses {{ "}}" }}{{ "{{" }} else {{ "}}" }}Seasonal monograph and source notes available.{{ "{{" }} end {{ "}}" }}</div>
+        {{ range .Transitions }}{{ if eq .Name "ViewAlly" }}<input type="hidden" data-field="ally_id" value="{{ "{{" }} $plant.AllyID {{ "}}" }}"><button class="almanac-link" type="button" onclick="{{ .Navigate }}; return false;">Read <span aria-hidden="true">↗</span></button>{{ end }}{{ end }}
+      </article>{{ "{{" }} end {{ "}}" }}
+    </div>{{ "{{" }} else {{ "}}" }}<p class="almanac-quiet">The calendar has no flat peak windows this week; locally observed timing can be added by editors.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+
+  <section class="almanac-phase" aria-labelledby="fading-title">
+    <div class="almanac-section-heading"><span>03</span><div><h2 id="fading-title">A season easing away</h2><p>Make the most of what is winding down.</p></div></div>
+    {{ "{{" }} if .Fading {{ "}}" }}<div class="almanac-list">
+      {{ "{{" }} range $plant := .Fading {{ "}}" }}<article class="almanac-list-row"><div><span class="almanac-kind">{{ "{{" }} $plant.Kind {{ "}}" }}</span><h3>{{ "{{" }} $plant.Name {{ "}}" }}</h3><p>{{ "{{" }} $plant.HarvestTiming {{ "}}" }}</p></div><div class="almanac-list-note">Availability is tapering in the calendar; confirm with growers before planning a menu.</div>
+        {{ range .Transitions }}{{ if eq .Name "ViewAlly" }}<input type="hidden" data-field="ally_id" value="{{ "{{" }} $plant.AllyID {{ "}}" }}"><button class="almanac-link" type="button" onclick="{{ .Navigate }}; return false;">Read <span aria-hidden="true">↗</span></button>{{ end }}{{ end }}
+      </article>{{ "{{" }} end {{ "}}" }}
+    </div>{{ "{{" }} else {{ "}}" }}<p class="almanac-quiet">Nothing is fading from its main window this week.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+
+  <section class="almanac-market-grid">
+    <article class="almanac-market-note"><p class="almanac-kicker">For kitchens & market tables</p><h2>On the menu</h2><p>Use the seasonal list as a conversation starter with nearby growers; confirm quantities and availability before committing to a dish.</p>
+      {{ "{{" }} if .MarketPicks {{ "}}" }}<ul>{{ "{{" }} range .MarketPicks {{ "}}" }}<li>{{ "{{" }} .Name {{ "}}" }} <span>· {{ "{{" }} .HarvestTiming {{ "}}" }}</span></li>{{ "{{" }} end {{ "}}" }}</ul>{{ "{{" }} end {{ "}}" }}
+    </article>
+    <article class="almanac-forage-note"><p class="almanac-kicker">For the woods & shoreline</p><h2>Forage with care</h2><p>Calendar timing never identifies a specimen. Expert identification, permission, and sustainable harvest come first.</p>
+      {{ "{{" }} if .ForagePicks {{ "}}" }}<ul>{{ "{{" }} range .ForagePicks {{ "}}" }}<li>{{ "{{" }} .Name {{ "}}" }} <span>· {{ "{{" }} .HarvestTiming {{ "}}" }}</span></li>{{ "{{" }} end {{ "}}" }}</ul>{{ "{{" }} end {{ "}}" }}
+      <strong>Expert identification required for wild plants and mushrooms. Never eat a specimen based on this newsletter.</strong>
+    </article>
+  </section>
+
+  <footer class="almanac-footer">A living local edition · Saco, Maine · seasonal windows are estimates and welcome community corrections.</footer>
+</div>
+<style>
+  .grow-almanac { max-width: 1080px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); color: #344536; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  .almanac-masthead { position: relative; display: flex; justify-content: space-between; gap: 1.5rem; padding: clamp(1.5rem, 5vw, 3.4rem); color: #304c38; background: radial-gradient(ellipse at 92% 10%, #edf1d9 0, transparent 38%), #f5efdf; border-radius: 2rem 1.3rem 2rem 1.2rem; box-shadow: inset 0 0 0 1px rgba(109,120,76,.09); }
+  .almanac-masthead h1 { max-width: 660px; margin: .25rem 0 .65rem; color: #355a3b; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: .98; letter-spacing: -.045em; }
+  .almanac-masthead p:last-child { max-width: 620px; margin: 0; color: #65735d; font: 1.05rem/1.6 system-ui, sans-serif; }
+  .almanac-kicker { margin: 0; color: #8a7355; font: 700 .7rem/1.4 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .almanac-stamp { display: grid; flex: 0 0 88px; align-content: center; width: 88px; height: 88px; color: #597555; border: 1px solid #9cad87; border-radius: 50%; font-size: .85rem; line-height: 1.2; text-align: center; transform: rotate(9deg); }
+  .almanac-editorial { display: flex; align-items: flex-start; gap: .75rem; margin: 1rem 0 2.4rem; padding: .8rem 1rem; color: #69624e; background: #fffaf0; border-left: 3px solid #b7a16d; border-radius: 0 .8rem .8rem 0; font: .85rem/1.55 system-ui, sans-serif; }
+  .almanac-editorial p { margin: 0; }.almanac-sprig { color: #68815e; font-size: 1.2rem; }
+  .garden-season-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .55rem; margin-top: 1rem; }
+  .garden-season-brief article { display: grid; align-content: start; gap: .25rem; min-width: 0; padding: .8rem; color: #415644; background: #edf4e9; border: 1px solid #dce7d7; border-radius: .75rem; font: .75rem/1.45 system-ui, sans-serif; }
+  .garden-season-brief small { color: #718071; font-size: .64rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+  .garden-season-brief strong { color: #2f5c3a; font-size: 1rem; }
+  .garden-season-brief span { overflow-wrap: anywhere; }
+  .almanac-phase { margin: 2rem 0 2.5rem; }.almanac-section-heading { display: flex; align-items: flex-start; gap: .8rem; margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid #d5dac7; }
+  .almanac-section-heading > span { padding-top: .2rem; color: #a28d63; font: 700 .72rem system-ui, sans-serif; letter-spacing: .1em; }
+  .almanac-section-heading h2, .almanac-market-grid h2 { margin: 0; color: #3a5d40; font-size: clamp(1.55rem, 3vw, 2rem); }
+  .almanac-section-heading p { margin: .2rem 0 0; color: #7a806e; font: .85rem system-ui, sans-serif; }
+  .almanac-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: .8rem; }
+  .almanac-card { padding: 1rem 1.1rem; background: #fffdf7; border: 1px solid #e6e2d4; border-radius: 1.2rem 1rem 1.2rem .8rem; box-shadow: 0 5px 16px rgba(64,68,43,.035); }
+  .almanac-card-top { display: flex; justify-content: space-between; gap: .6rem; }.almanac-kind { color: #7e795e; font: 700 .64rem system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  .almanac-trend { color: #527a57; font: 700 .72rem system-ui, sans-serif; }.almanac-card h3, .almanac-list-row h3 { margin: .55rem 0 .1rem; color: #3b5f40; font-size: 1.35rem; }
+  .almanac-card p, .almanac-list-row p { margin: .45rem 0; color: #5f6658; font: .86rem/1.55 system-ui, sans-serif; }.almanac-card .almanac-latin { margin: 0; color: #8a826a; font: italic .78rem Georgia, serif; }
+  .almanac-card .almanac-uses { color: #665c45; }.almanac-card .almanac-safety { padding: .5rem .6rem; color: #70533d; background: #fbf0e2; border-radius: .6rem; font-size: .78rem; }
+  .almanac-link { padding: .35rem 0 0; color: #526e4a; background: none; border: 0; font: 700 .8rem system-ui, sans-serif; text-decoration: underline; text-decoration-color: #b6c09f; text-underline-offset: .2rem; cursor: pointer; }
+  .almanac-list { overflow: hidden; background: rgba(255,253,247,.8); border-radius: 1rem; }.almanac-list-row { display: grid; grid-template-columns: minmax(160px, .7fr) minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid #e9e5d8; }
+  .almanac-list-row:last-child { border-bottom: 0; }.almanac-list-row h3 { margin: .15rem 0; font-size: 1.1rem; }.almanac-list-row p { margin: 0; }.almanac-list-note { color: #6d6c5e; font: .82rem/1.5 system-ui, sans-serif; }
+  .almanac-quiet { padding: .9rem 1rem; color: #737564; background: #f7f4e9; border-radius: .8rem; font: .88rem/1.5 system-ui, sans-serif; }
+  .almanac-market-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }.almanac-market-grid article { padding: 1.3rem; background: #f1f3e7; border-radius: 1.2rem .8rem 1.2rem 1rem; }
+  .almanac-market-grid h2 { margin: .3rem 0 .5rem; }.almanac-market-grid p:not(.almanac-kicker) { color: #64705f; font: .86rem/1.55 system-ui, sans-serif; }.almanac-market-grid ul { margin: .8rem 0 0; padding-left: 1.1rem; color: #435c45; font: .85rem/1.8 system-ui, sans-serif; }.almanac-market-grid li span { color: #757663; }
+  .almanac-forage-note { background: #f5e9df !important; }.almanac-forage-note strong { display: block; margin-top: .8rem; color: #7b4938; font: 700 .78rem/1.5 system-ui, sans-serif; }
+  .almanac-footer { margin-top: 2rem; padding-top: .8rem; color: #8a846f; border-top: 1px solid #d9d9c9; font: italic .8rem Georgia, serif; text-align: center; }
+  @media (max-width: 640px) { .almanac-masthead { padding: 1.3rem; }.almanac-stamp { flex-basis: 60px; width: 60px; height: 60px; font-size: .7rem; }.almanac-list-row { grid-template-columns: 1fr auto; }.almanac-list-note { grid-column: 1 / -1; grid-row: 2; }.almanac-market-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 260px) { .grow-almanac { padding: .4rem; }.almanac-masthead { padding: .8rem; border-radius: .9rem; }.almanac-masthead h1 { font-size: 1.65rem; }.almanac-stamp { display: none; }.almanac-list-row { padding: .55rem; }.almanac-editorial { padding: .6rem; }.garden-season-brief article { padding: .55rem; font-size: .68rem; } }
+</style>

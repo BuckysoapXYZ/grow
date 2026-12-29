@@ -1,0 +1,23 @@
+{{/* @page: WatchPage */}}
+<div id="content" class="grow-watch">
+  <header class="grow-watch-head"><p>GROW</p><h1>Next up</h1><strong>{{ "{{" }} .WatchDueCount {{ "}}" }}</strong><span>work item(s) due today</span></header>
+  {{ "{{" }} if .WatchTasks {{ "}}" }}<div class="grow-watch-list">{{ "{{" }} range $task := .WatchTasks {{ "}}" }}<article>
+    <time>{{ "{{" }} formatTimestampMS $task.TargetDate {{ "}}" }}</time><strong>{{ "{{" }} $task.Title {{ "}}" }}</strong><small>{{ "{{" }} if $task.CropName {{ "}}" }}{{ "{{" }} $task.CropName {{ "}}" }}{{ "{{" }} else {{ "}}" }}{{ "{{" }} $task.TaskKind {{ "}}" }}{{ "{{" }} end {{ "}}" }}{{ "{{" }} if $task.BedName {{ "}}" }} · {{ "{{" }} $task.BedName {{ "}}" }}{{ "{{" }} end {{ "}}" }}</small><small>{{ "{{" }} printf "%.1f" $task.EstHours {{ "}}" }} h · {{ "{{" }} $task.SkillLevel {{ "}}" }} · {{ "{{" }} $task.Headcount {{ "}}" }} people</small>
+    {{ range .Transitions }}{{ if eq .Name "OpenTask" }}<input type="hidden" data-field="task_id" value="{{ "{{" }} $task.TaskID {{ "}}" }}"><button type="button" class="btn btn-sm btn-success" onclick="{{ .Navigate }}; return false;">Open</button>{{ end }}{{ end }}
+  </article>{{ "{{" }} end {{ "}}" }}</div>{{ "{{" }} else {{ "}}" }}<p class="grow-watch-empty">No open work due soon.</p>{{ "{{" }} end {{ "}}" }}
+</div>
+<style>
+  .grow-watch { max-width: 620px; margin: 0 auto; padding: 1rem; }
+  .grow-watch-head { position: relative; padding: 1.1rem; color: #fff; background: linear-gradient(135deg,#19462f,#438255); border-radius: 1rem; }
+  .grow-watch-head p { margin: 0; color: #d3e8cb; font-size: .68rem; font-weight: 800; letter-spacing: .13em; }
+  .grow-watch-head h1 { margin: .3rem 0; font-size: 1.45rem; font-weight: 800; }
+  .grow-watch-head strong { display: inline-block; margin-right: .4rem; font-size: 1.2rem; }
+  .grow-watch-head span { font-size: .75rem; color: #e3efdf; }
+  .grow-watch-list { display: grid; gap: .45rem; margin-top: .65rem; }
+  .grow-watch-list article { display: grid; grid-template-columns: 1fr auto; gap: .18rem .45rem; padding: .6rem; background: #fff; border: 1px solid #e1e9df; border-radius: .7rem; }
+  .grow-watch-list time, .grow-watch-list small { color: #718076; font-size: .68rem; }
+  .grow-watch-list strong { color: #234c32; font-size: .83rem; }
+  .grow-watch-list button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .grow-watch-empty { padding: 1rem; color: #64736a; background: #fff; border-radius: .8rem; }
+  @media (max-width: 260px) { .grow-watch { padding: .3rem; } .grow-watch-head { padding: .6rem; border-radius: .6rem; } .grow-watch-head h1 { font-size: 1rem; } .grow-watch-list article { padding: .35rem; } .grow-watch-list button { padding: .2rem .35rem; font-size: .65rem; } }
+</style>

@@ -1,0 +1,40 @@
+{{/* @page: SetupPlacePage */}}
+<div id="content" class="grow-setup">
+  <header class="setup-heading"><p class="setup-kicker">STEP 2 OF 9 · PLACE</p><h1>Where does your garden grow?</h1><p>Accurate location and frost dates help Grow estimate daylight, planting windows, and frost protection.</p></header>
+  <div class="setup-progress" aria-label="Garden setup progress"><span>1 Garden</span><i></i><span class="is-current">2 Place</span><i></i><span>3 Beds</span><i></i><span>4 Supplies</span><i></i><span>5 Tools</span><i></i><span>6 Seeds</span><i></i><span>7 People</span><i></i><span>8 Goals</span><i></i><span>9 Review</span></div>
+  <section class="setup-panel"><div class="setup-panel-head"><div><p class="setup-kicker">{{ "{{" }} .Farm.Name {{ "}}" }}</p><h2>Place and growing climate</h2></div></div>
+    <p class="setup-why"><strong>Why we ask:</strong> latitude and longitude shape daylight calculations; frost dates help schedule planting and protection. These are planning estimates, not a weather guarantee.</p>
+    <form onsubmit="return false;" class="setup-form">
+      <label>Town, region, or growing area<input required data-field="location" value="{{ "{{" }} .Farm.Location {{ "}}" }}" autocomplete="address-level2"></label>
+      <div class="setup-grid two"><label>Latitude<input required type="number" step="any" min="-90" max="90" data-type="float" data-field="latitude" value="{{ "{{" }} .Farm.Latitude {{ "}}" }}"></label><label>Longitude<input required type="number" step="any" min="-180" max="180" data-type="float" data-field="longitude" value="{{ "{{" }} .Farm.Longitude {{ "}}" }}"></label></div>
+      <button id="setup-use-location" class="btn btn-outline-success" type="button"><i class="bi bi-crosshair me-2"></i>Use this device’s location</button>
+      <div class="setup-grid two"><label>Typical first fall frost<input required type="date" data-field="first_frost_date" value="{{ "{{" }} .Farm.FirstFrostDate.Format "2006-01-02" {{ "}}" }}"></label><label>Typical last spring frost<input required type="date" data-field="last_frost_date" value="{{ "{{" }} .Farm.LastFrostDate.Format "2006-01-02" {{ "}}" }}"></label></div>
+      <label>Planning cushion for uncertain yield<input type="number" min="1" max="2" step="0.05" data-type="float" data-field="plan_margin" value="{{ "{{" }} .Farm.PlanMargin {{ "}}" }}"><small>Grow plants a little extra when harvests are uncertain; 1.15 means 15% extra.</small></label>
+      {{ range .Transitions }}{{ if eq .Name "SavePlace" }}<button class="btn btn-success btn-lg setup-submit" type="button" onclick="if (!this.form.reportValidity()) return false; {{ .Navigate }}; return false;">Save place and climate</button>{{ end }}{{ end }}
+    </form>
+  </section>
+  <div class="setup-actions">{{ range .Transitions }}{{ if eq .Name "Setup" }}<a class="btn btn-outline-secondary" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">← All gardens</a>{{ end }}{{ if eq .Name "Beds" }}<a class="btn btn-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Continue to beds <i class="bi bi-arrow-right ms-1"></i></a>{{ end }}{{ end }}</div>
+</div>
+<script>
+(function () {
+  const button = document.getElementById('setup-use-location');
+  if (!button || button.dataset.ready) return;
+  button.dataset.ready = '1';
+  button.addEventListener('click', function () {
+    if (!navigator.geolocation) { alert('Location is not available on this device.'); return; }
+    button.disabled = true;
+    navigator.geolocation.getCurrentPosition(function (position) {
+      document.querySelector('#content [data-field="latitude"]').value = position.coords.latitude.toFixed(5);
+      document.querySelector('#content [data-field="longitude"]').value = position.coords.longitude.toFixed(5);
+      button.disabled = false;
+    }, function () { alert('Location could not be read. You can enter the coordinates manually.'); button.disabled = false; }, { timeout: 10000 });
+  });
+})();
+</script>
+<style>
+  .grow-setup { max-width: 920px; margin: 0 auto; padding: clamp(.8rem, 3vw, 2rem); color: #233a2b; } .setup-heading { margin: .4rem 0 1.4rem; } .setup-heading h1 { margin: .3rem 0 .6rem; color: #174b32; font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; } .setup-heading p:last-child { color: #607066; font-size: 1.05rem; } .setup-kicker { margin: 0; color: #638556; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+  .setup-progress { display: flex; align-items: center; gap: .45rem; overflow-x: auto; margin: 1rem 0 1.5rem; padding: .8rem; background: #edf4eb; border-radius: 1rem; } .setup-progress span { flex: 0 0 auto; color: #68796b; font-size: .77rem; font-weight: 750; } .setup-progress i { flex: 1 0 10px; height: 1px; background: #cbd9c7; } .setup-progress .is-current { color: #fff; padding: .45rem .65rem; background: #276241; border-radius: 2rem; }
+  .setup-panel { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); background: #fff; border: 1px solid #e0e8dd; border-radius: 1.2rem; box-shadow: 0 8px 25px rgba(30,60,35,.04); } .setup-panel-head h2 { margin: .2rem 0 0; color: #1b4e34; font-size: 1.3rem; } .setup-why { margin: .5rem 0 1rem; padding: .8rem 1rem; color: #415b47; background: #f2f7ef; border-left: 4px solid #76a05d; border-radius: .5rem; font-size: .9rem; }
+  .setup-form { display: grid; gap: .9rem; } .setup-form label { display: grid; gap: .35rem; color: #314d39; font-size: .88rem; font-weight: 700; } .setup-form label small { color: #728076; font-weight: 400; } .setup-form input,.setup-form select,.setup-form textarea { min-height: 48px; width: 100%; padding: .7rem .8rem; color: #263b2d; background: #fff; border: 1px solid #cbd8c8; border-radius: .65rem; font: inherit; font-size: 1rem; } .setup-grid { display: grid; gap: .8rem; } .setup-grid.two { grid-template-columns: repeat(2,minmax(0,1fr)); } .setup-submit { min-height: 52px; width: 100%; } .setup-actions { display: flex; justify-content: space-between; gap: .7rem; margin: 1rem 0; } .setup-actions .btn { min-height: 46px; }
+  @media(max-width:680px) { .setup-grid.two { grid-template-columns: 1fr; } .setup-actions .btn { flex: 1; } } @media(max-width:260px) { .grow-setup { padding: .25rem; } .setup-heading p:last-child,.setup-progress span:not(.is-current),.setup-progress i,.setup-why { display: none; } .setup-panel { padding: .65rem; } .setup-form input { min-height: 42px; } }
+</style>

@@ -1,0 +1,7 @@
+# .github/dependabot.yml for a domain repository: proposes bumps of the pinned grace workflow (build.yml@v1 -> @v2).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

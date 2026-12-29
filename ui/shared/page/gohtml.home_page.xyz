@@ -1,0 +1,59 @@
+{{/* @page: HomePage */}}
+<div id="content" class="grow-home">
+  <section class="grow-hero mb-4">
+    <div class="grow-hero-copy">
+      <p class="text-uppercase fw-bold small mb-2">A welcoming plan for every growing season</p>
+      <h1>Grow food together, one clear task at a time.</h1>
+      <p class="lead mb-0">Plan the food your community wants, make resources visible, and help each volunteer find safe, useful work—from a first garden visit to experienced crop care.</p>
+    </div>
+    <div class="grow-hero-mark" aria-hidden="true"><i class="bi bi-flower3"></i><span>seed<br>to share</span></div>
+  </section>
+  <section class="grow-flow row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-2 mb-4" aria-label="Four questions Grow answers">
+    <div class="col"><article class="grow-step"><span>01 · EAT</span><h2>What do we want to eat, and when?</h2><p>Set a harvest window and a weekly amount for household, pantry, community share, or market.</p>{{ range .Transitions }}{{ if eq .Name "Plan" }}<a href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Set food goals <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</article></div>
+    <div class="col"><article class="grow-step"><span>02 · HAVE</span><h2>What resources do we already have?</h2><p>See beds, seed stock, nursery room, compost, row cover, and volunteer time in one place.</p>{{ range .Transitions }}{{ if eq .Name "Garden" }}<a href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Explore the garden <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</article></div>
+    <div class="col"><article class="grow-step"><span>03 · NEED</span><h2>What are we still short on?</h2><p>Shortfalls and conflicts are named plainly, with the amount needed and the reason.</p>{{ range .Transitions }}{{ if eq .Name "Plan" }}<a href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Review what’s needed <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</article></div>
+    <div class="col"><article class="grow-step"><span>04 · DO</span><h2>What can I do today?</h2><p>Pick a bite-sized job that fits your time, interests, and experience.</p>{{ range .Transitions }}{{ if eq .Name "Today" }}<a href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Find a task <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</article></div>
+  </section>
+  <section aria-labelledby="grow-workflows-title">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-3">
+      <div><p class="text-uppercase text-success small fw-bold mb-1">Your growing season</p><h2 id="grow-workflows-title" class="h3 mb-0">Choose a view</h2></div>
+      <span class="small text-secondary d-none d-sm-inline">Built for the field, not just the office</span>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+      {{ range .Transitions }}{{ if and (eq .Placement "nav") (ne .Name "Admin") }}
+      <div class="col"><a class="grow-work-card" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">
+        <span class="grow-work-icon"><i class="bi bi-{{ .Icon }}"></i></span><span><strong>{{ .Label }}</strong><small>Open this part of your farm plan</small></span><i class="bi bi-arrow-up-right ms-auto"></i>
+      </a></div>
+      {{ end }}{{ end }}
+    </div>
+  </section>
+  <section class="grow-admin-invite mt-4">
+    <div><strong>New to Grow?</strong><p class="mb-0 small">Start the garden setup wizard to add a place, beds, supplies, volunteers, and food goals. Detailed record tables remain available in Admin.</p></div>
+    {{ range .Transitions }}{{ if eq .Name "Setup" }}<a class="btn btn-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;"><i class="bi bi-clipboard2-check me-2"></i>Set up a garden</a>{{ end }}{{ end }}
+    {{ range .Transitions }}{{ if eq .Name "Admin" }}<a class="btn btn-outline-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;"><i class="bi bi-gear me-2"></i>Open admin</a>{{ end }}{{ end }}
+  </section>
+</div>
+<style>
+  .grow-home { max-width: 1180px; margin: 0 auto; padding: 1.4rem; }
+  .grow-hero { position: relative; overflow: hidden; min-height: 270px; display: flex; align-items: center; padding: clamp(1.4rem, 5vw, 3.5rem); border-radius: 1.5rem; color: #fff; background: linear-gradient(115deg, #173f2b, #36724a 68%, #739a54); }
+  .grow-hero-copy { max-width: 710px; position: relative; z-index: 1; }
+  .grow-hero-copy > p:first-child { color: #cce5bd; letter-spacing: .12em; }
+  .grow-hero h1 { max-width: 680px; font-size: clamp(2.1rem, 5vw, 4.1rem); line-height: 1.03; font-weight: 800; letter-spacing: -.045em; }
+  .grow-hero .lead { max-width: 650px; color: #e2efde; font-size: clamp(1rem, 2vw, 1.25rem); }
+  .grow-hero-mark { position: absolute; right: 7%; bottom: -34px; display: grid; place-items: center; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: rgba(255,255,255,.18); transform: rotate(-12deg); }
+  .grow-hero-mark i { position: absolute; font-size: 9rem; }
+  .grow-hero-mark span { position: relative; color: #f0f7ea; font-size: 1rem; text-align: center; font-weight: 700; }
+  .grow-step { height: 100%; padding: 1.2rem; background: #fff; border: 1px solid #e1e9df; border-radius: 1rem; }
+  .grow-step > span { color: #6b955d; font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
+  .grow-step h2 { margin: .55rem 0; color: #1a4b31; font-size: 1.15rem; }
+  .grow-step p { margin: 0; color: #607066; }
+  .grow-step a { display: inline-block; margin-top: .75rem; color: #28603d; font-size: .82rem; font-weight: 750; text-decoration: underline; text-underline-offset: .15rem; }
+  .grow-work-card { display: flex; align-items: center; gap: .9rem; height: 100%; padding: 1rem; color: #284234; background: #fff; border: 1px solid #dfe8dc; border-radius: .95rem; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .grow-work-card:hover { color: #174b32; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(32,54,38,.09); }
+  .grow-work-card strong, .grow-work-card small { display: block; }
+  .grow-work-card small { margin-top: .2rem; color: #728076; }
+  .grow-work-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; color: #276241; background: #edf5ed; border-radius: .8rem; font-size: 1.25rem; }
+  .grow-admin-invite { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; background: #f7faf6; border: 1px solid #e0e8df; border-radius: 1rem; }
+  @media (max-width: 420px) { .grow-home { padding: .3rem; } .grow-hero { min-height: 230px; padding: 1.25rem; border-radius: 1rem; } .grow-hero-mark { right: -56px; opacity: .6; } .grow-admin-invite { align-items: flex-start; flex-direction: column; } }
+  @media (max-width: 260px) { .grow-hero { min-height: 180px; padding: .8rem; } .grow-hero h1 { font-size: 1.65rem; } .grow-hero-mark { display: none; } .grow-work-card { padding: .55rem; gap: .5rem; } .grow-work-card small { display: none; } .grow-work-icon { flex-basis: 30px; height: 30px; font-size: 1rem; } }
+</style>

@@ -1,0 +1,20 @@
+{{/* @page: AdminPage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading"><div><p class="grow-eyebrow">Records and configuration</p><h1>Farm admin</h1><p>Maintain the records behind the growing plan. Use the guided setup to enter a community garden’s place, resources, people, and food goals; use these tables only when detailed records need editing.</p></div></header>
+  <section class="mb-4 p-3 p-md-4 bg-white border rounded-4">
+    <h2 class="h5">Starting or updating a community garden?</h2>
+    <p class="mb-3">The guided setup asks for one thing at a time and saves directly to the garden records.</p>
+    {{ range .Transitions }}{{ if eq .Name "SetupWizard" }}<a class="btn btn-success btn-lg" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;"><i class="bi bi-clipboard2-check me-2"></i>{{ .Label }}</a>{{ end }}{{ end }}
+  </section>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+    {{ range .Transitions }}{{ if eq .Placement "nav" }}
+    <div class="col"><a class="grow-admin-card" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;"><i class="bi bi-{{ .Icon }}"></i><span><strong>{{ .Label }}</strong><small>Review or update farm records</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+    {{ end }}{{ end }}
+  </div>
+</div>
+<style>
+  .grow-admin-card { display: flex; align-items: center; gap: .8rem; height: 100%; padding: 1rem; color: #2c4935; background: #fff; border: 1px solid #e0e8dd; border-radius: .9rem; text-decoration: none; }
+  .grow-admin-card > i:first-child { color: #39734b; font-size: 1.3rem; }
+  .grow-admin-card strong, .grow-admin-card small { display: block; }
+  .grow-admin-card small { margin-top: .25rem; color: #748178; font-size: .75rem; }
+</style>

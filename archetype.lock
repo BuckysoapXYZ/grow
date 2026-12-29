@@ -1,0 +1,9 @@
+# archetype.lock: written by grace reforge, do not edit
+version	v14
+archetype	a77abdc62e7c2c4efdf920d6b124827fff65a064c02f3a143110a35f44f75f7a
+stamped	c306cb3d12f1939b1bbe5fe0891bd622f41e9bf1962b962e1e438f35d67ce881	ui/shared/gohtml.breadcrumb.xyz
+stamped	82e398be2528ffa23d64e090887478b8e13a9cd44c82d935309ff6dd6003b6b0	ui/shared/gohtml.header.xyz
+pending	ui/shared/gohtml.home.xyz
+pending	ui/shared/gohtml.layout.xyz
+pending	ui/shared/gohtml.sidebar.xyz
+stamped	7b92c834112da39740b11d2abe248f9f3065d3bc7a634fa1030e5ea9c9fe5f0c	ui/shared/list/gohtml.{{ snake .Name }}.xyz

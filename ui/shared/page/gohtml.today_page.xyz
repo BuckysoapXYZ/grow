@@ -1,0 +1,101 @@
+{{/* @page: TodayPage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading">
+    <div><p class="grow-eyebrow">Field work</p><h1>Today on the farm</h1><p>Clear, dated work for the next seven days. Mark a task done when it’s finished.</p></div>
+  </header>
+  {{ "{{" }} if .OverdueTaskCount {{ "}}" }}<div class="alert alert-warning"><strong>{{ "{{" }} .OverdueTaskCount {{ "}}" }} overdue task(s).</strong> Review timing against the current weather before you start.</div>{{ "{{" }} end {{ "}}" }}
+  <section class="grow-task-filters" aria-label="Choose work that fits your time and experience">
+    <label>When<select id="grow-when"><option value="week">Today and this week</option><option value="today">Today only</option></select></label>
+    <label>Experience<select id="grow-skill"><option value="all">Any level</option><option value="any">Beginner-friendly</option><option value="guided">Buddy / guided</option><option value="experienced">Experienced grower</option></select></label>
+    <label>Work type<select id="grow-work"><option value="all">All work</option><option value="seed">Seeds & blocks</option><option value="bed">Bed prep</option><option value="plant">Planting</option><option value="care">Care, cover & vent</option><option value="harvest">Harvest</option><option value="clean">Cleanup</option></select></label>
+    <span class="grow-task-count">{{ "{{" }} .ThisWeekTaskCount {{ "}}" }} open tasks · {{ "{{" }} .TodayTaskCount {{ "}}" }} due today</span>
+  </section>
+  {{ "{{" }} if .DueTasks {{ "}}" }}
+  <div class="grow-task-list">
+    {{ "{{" }} range $task := .DueTasks {{ "}}" }}
+    <article class="grow-task-card" data-date="{{ "{{" }} $task.TargetDate.Format "2006-01-02" {{ "}}" }}" data-skill="{{ "{{" }} $task.SkillLevel {{ "}}" }}" data-work="{{ "{{" }} $task.WorkGroup {{ "}}" }}">
+      <div class="grow-task-date"><span>{{ "{{" }} formatTimestampMS $task.TargetDate {{ "}}" }}</span><small>{{ "{{" }} $task.TaskKind {{ "}}" }}</small></div>
+      <div class="grow-task-main">
+        <h2>{{ "{{" }} $task.Title {{ "}}" }}</h2>
+        <p>{{ "{{" }} $task.Description {{ "}}" }}</p>
+        {{ "{{" }} if $task.CropName {{ "}}" }}<div class="grow-task-meta">{{ "{{" }} $task.CropName {{ "}}" }}{{ "{{" }} if $task.VarietyName {{ "}}" }} · {{ "{{" }} $task.VarietyName {{ "}}" }}{{ "{{" }} end {{ "}}" }}{{ "{{" }} if $task.BedName {{ "}}" }} · {{ "{{" }} $task.BedName {{ "}}" }}{{ "{{" }} end {{ "}}" }}</div>{{ "{{" }} end {{ "}}" }}
+        <div class="grow-task-why"><strong>Why now:</strong> {{ "{{" }} $task.WhyNote {{ "}}" }}</div>
+        <details class="grow-task-steps"><summary>Show the steps</summary><p>{{ "{{" }} $task.HowTo {{ "}}" }}</p></details>
+        <div class="grow-task-badges"><span class="badge text-bg-light">{{ "{{" }} printf "%.1f" $task.EstHours {{ "}}" }} hours</span><span class="badge text-bg-light">{{ "{{" }} $task.Headcount {{ "}}" }} people</span>
+          {{ "{{" }} if eq $task.SkillLevel "any" {{ "}}" }}<span class="badge text-bg-success">Any volunteer</span>{{ "{{" }} else if eq $task.SkillLevel "guided" {{ "}}" }}<span class="badge text-bg-primary">Guided / buddy</span>{{ "{{" }} else {{ "}}" }}<span class="badge text-bg-warning">Experienced grower</span>{{ "{{" }} end {{ "}}" }}
+        </div>
+        <div class="grow-task-assignee"><i class="bi bi-person-circle me-1"></i>{{ "{{" }} $task.AssigneeName {{ "}}" }} · {{ "{{" }} $task.Purpose {{ "}}" }}</div>
+        {{ "{{" }} if $task.ForecastSummary {{ "}}" }}<div class="grow-weather-note"><i class="bi bi-cloud-sun me-1"></i>{{ "{{" }} $task.ForecastSummary {{ "}}" }}</div>{{ "{{" }} end {{ "}}" }}
+      </div>
+      {{ range .Transitions }}{{ if eq .Name "OpenTask" }}
+      <div class="grow-task-action">
+        <input type="hidden" data-field="task_id" value="{{ "{{" }} $task.TaskID {{ "}}" }}">
+        <button class="btn btn-success" type="button" onclick="{{ .Navigate }}; return false;">Complete task</button>
+      </div>
+      {{ end }}{{ end }}
+    </article>
+    {{ "{{" }} end {{ "}}" }}
+  </div>
+  {{ "{{" }} else {{ "}}" }}
+  <section class="grow-empty"><i class="bi bi-check2-circle"></i><h2>You’re caught up</h2><p>No open tasks are due in the next week. Check the succession plan to see what’s coming.</p>
+    {{ range .Transitions }}{{ if eq .Name "Plan" }}<a class="btn btn-outline-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">View succession plan</a>{{ end }}{{ end }}
+  </section>
+  {{ "{{" }} end {{ "}}" }}
+</div>
+<script>
+(() => {
+  const cards = Array.from(document.querySelectorAll('.grow-task-card'));
+  const when = document.getElementById('grow-when');
+  const skill = document.getElementById('grow-skill');
+  const work = document.getElementById('grow-work');
+  if (!when || !skill || !work) return;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const end = new Date(today);
+  end.setDate(end.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+  const overdueStart = new Date(today);
+  overdueStart.setDate(overdueStart.getDate() - 7);
+  const applyFilters = () => cards.forEach((card) => {
+    const date = new Date(`${card.dataset.date}T12:00:00`);
+    const dateMatch = when.value === 'today'
+      ? date.toDateString() === today.toDateString()
+      : date >= overdueStart && date <= end;
+    const skillMatch = skill.value === 'all' || card.dataset.skill === skill.value;
+    const workMatch = work.value === 'all' || card.dataset.work === work.value;
+    card.hidden = !(dateMatch && skillMatch && workMatch);
+  });
+  [when, skill, work].forEach((select) => select.addEventListener('change', applyFilters));
+  applyFilters();
+})();
+</script>
+<style>
+  .grow-page { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
+  .grow-page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.25rem; }
+  .grow-eyebrow { margin: 0 0 .35rem; color: #36734a; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+  .grow-page-heading h1 { margin: 0; color: #1c4b31; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -.04em; }
+  .grow-page-heading p:last-child { margin: .45rem 0 0; color: #64736a; }
+  .grow-task-list { display: grid; gap: .75rem; }
+  .grow-task-card { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1rem; background: #fff; border: 1px solid #e0e8dd; border-radius: 1rem; box-shadow: 0 3px 12px rgba(26,55,34,.04); }
+  .grow-task-date { display: flex; flex-direction: column; gap: .3rem; color: #274c35; font-weight: 700; }
+  .grow-task-date small { color: #708176; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .grow-task-main h2 { margin: 0 0 .25rem; font-size: 1.08rem; color: #273f30; }
+  .grow-task-main p { margin: 0; color: #657369; }
+  .grow-task-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin-bottom: .85rem; padding: .75rem; background: #f5f8f3; border: 1px solid #e0e8dd; border-radius: .8rem; }
+  .grow-task-filters label { display: grid; gap: .2rem; color: #465e4d; font-size: .72rem; font-weight: 700; }
+  .grow-task-filters select { max-width: 100%; padding: .35rem .5rem; color: #344536; background: #fff; border: 1px solid #cbd9ca; border-radius: .45rem; font: inherit; }
+  .grow-task-count { margin-left: auto; color: #657369; font-size: .75rem; }
+  .grow-task-why { margin-top: .5rem; padding: .45rem .6rem; color: #3e5946; background: #f2f7ef; border-radius: .5rem; font-size: .82rem; }
+  .grow-task-steps { margin-top: .45rem; color: #405b48; font-size: .82rem; }
+  .grow-task-steps summary { cursor: pointer; font-weight: 700; }
+  .grow-task-steps p { margin-top: .35rem; }
+  .grow-task-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+  .grow-task-meta, .grow-weather-note { margin-top: .45rem; color: #52685a; font-size: .83rem; }
+  .grow-weather-note { padding: .45rem .6rem; color: #765321; background: #fff8e6; border-radius: .5rem; }
+  .grow-task-action { min-width: 132px; text-align: right; }
+  .grow-empty { display: grid; justify-items: center; gap: .65rem; padding: 3rem 1rem; color: #64736a; text-align: center; background: #fff; border: 1px dashed #cddacb; border-radius: 1rem; }
+  .grow-empty i { color: #4b8a5d; font-size: 2rem; }
+  .grow-empty h2 { margin: 0; color: #234a32; font-size: 1.25rem; }
+  @media (max-width: 680px) { .grow-task-card { grid-template-columns: 1fr; gap: .55rem; } .grow-task-date { flex-direction: row; justify-content: space-between; } .grow-task-action { min-width: 0; text-align: left; } .grow-task-action .btn { width: 100%; } .grow-task-count { flex-basis: 100%; margin-left: 0; } }
+  @media (max-width: 260px) { .grow-page { padding: .35rem; } .grow-page-heading p:last-child { font-size: .8rem; } .grow-task-card { padding: .55rem; border-radius: .65rem; } .grow-task-main p, .grow-task-meta, .grow-weather-note { font-size: .75rem; } }
+</style>

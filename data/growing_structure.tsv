@@ -1,0 +1,5 @@
+structure_id	farm_id	bed_id	name	structure_type	length	width	built_on	notes	last_update
+1	1	1	North Cold Frame	cold_frame	6	1	2024-10-01 08:00:00	Removable sash for autumn extension	2025-03-01 08:00:00
+2	2	6	Unheated House	unheated_house	10	4	2023-04-15 08:00:00	Ventilated tunnel for shoulder seasons	2025-03-01 08:00:00
+3	3	7	Cedar Cold Frame	cold_frame	6	1	2024-09-20 08:00:00	Insulated sides for winter greens	2025-03-01 08:00:00
+4	3	9	Cedar Unheated House	unheated_house	12	1	2023-03-15 08:00:00	Low tunnel over protected beds	2025-03-01 08:00:00

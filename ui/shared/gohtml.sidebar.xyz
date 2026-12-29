@@ -1,0 +1,23 @@
+{{- /* The sidebar is the root page's moves with placement="sidebar", in declaration order (contract/workflow.go).
+       A graph without sidebar moves (fund) and the meta domain, which has no graph, list their relevant
+       types instead, each linked through the type's own List move. fund links this template. */ -}}
+<ul class="nav flex-column mb-auto">
+{{- $side := false }}{{ with $.Workflow }}{{ range .Root.Transitions }}{{ if eq .Placement "sidebar" }}{{ $side = true }}{{ end }}{{ end }}{{ end }}
+{{- if $side }}{{ range $.Workflow.Root.Transitions }}{{ if eq .Placement "sidebar" }}
+  <li class="nav-item">
+    <a class="nav-link py-2 px-3" href="{{ "{{" }} $.BaseUrl {{ "}}" }}{{ .Href }}" onclick="{{ .Navigate }}; return false;">
+      <i class="bi bi-{{ .Icon }} me-2"></i>
+      <span class="sidebar-label">{{ .Label }}</span>
+    </a>
+  </li>
+{{- end }}{{ end }}
+{{- else }}{{ range .ComplexTypes }}{{ if .IsRelevant }}
+  <li class="nav-item">
+    <a class="nav-link py-2 px-3" href="{{ "{{" }} $.BaseUrl {{ "}}" }}{{ .Moves.List.Href }}" onclick="{{ .Moves.List.Navigate }}; return false;">
+      <i class="bi bi-{{ icon . }} me-2"></i>
+      <span class="sidebar-label">{{ public .Name }}</span>
+    </a>
+  </li>
+{{- end }}{{ end }}
+{{- end }}
+</ul>

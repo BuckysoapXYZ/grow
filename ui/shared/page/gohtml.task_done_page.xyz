@@ -1,0 +1,16 @@
+{{/* @page: TaskDonePage */}}
+<div id="content" class="grow-page">
+  <section class="grow-done-card">
+    <span class="grow-done-icon"><i class="bi bi-check2-circle"></i></span>
+    <p class="grow-eyebrow">Record saved</p>
+    <h1>Work recorded. Thank you.</h1>
+    <p>The completed chore is now part of this farm’s local record book. The open task will disappear from the schedule.</p>
+    {{ range .Transitions }}{{ if eq .Name "Today" }}<a class="btn btn-success btn-lg" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Back to today</a>{{ end }}{{ end }}
+  </section>
+</div>
+<style>
+  .grow-done-card { max-width: 620px; margin: clamp(2rem, 10vh, 7rem) auto; padding: clamp(1.5rem, 6vw, 3rem); text-align: center; background: #fff; border: 1px solid #deeadb; border-radius: 1.3rem; box-shadow: 0 12px 40px rgba(26,55,34,.08); }
+  .grow-done-icon { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 1.2rem; color: #fff; background: #398452; border-radius: 50%; font-size: 2rem; }
+  .grow-done-card h1 { color: #1b4e31; font-size: clamp(1.7rem, 5vw, 2.5rem); font-weight: 800; }
+  .grow-done-card > p:not(.grow-eyebrow) { margin: 1rem auto 1.5rem; color: #657369; }
+</style>

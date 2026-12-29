@@ -1,0 +1,6 @@
+soil_work_id	farm_id	bed_id	work_type	material	amount	unit	work_date	notes	last_update
+1	1	1	compost	finished compost	45	kg	2025-03-15 08:00:00	Top-dress before spring transplanting	2025-03-15 08:00:00
+2	1	2	green_manure	winter rye seed	1.2	kg	2025-04-01 08:00:00	Sow after early greens are cleared	2025-04-01 08:00:00
+3	2	6	compost	finished compost	30	kg	2025-04-10 08:00:00	Add under the unheated house beds	2025-04-10 08:00:00
+4	3	7	green_manure	field pea seed	0.8	kg	2025-04-20 08:00:00	Terminate before winter kale succession	2025-04-20 08:00:00
+5	3	9	compost	finished compost	25	kg	2025-08-10 08:00:00	Prepare protected bed for winter lettuce	2025-08-10 08:00:00

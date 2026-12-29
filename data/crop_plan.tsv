@@ -1,0 +1,4 @@
+crop_plan_id	farm_id	year	name	winter_harvest	season_extension	notes	last_update
+1	1	2025	Spring 2025 Main	false	false	Primary spring succession plan	2025-02-01 08:00:00
+2	1	2025	Fall 2025 Greens	true	true	Cold-frame greens for late fall and winter	2025-07-01 08:00:00
+3	3	2025	Cedar Hill Winter Harvest	true	true	Protected kale and lettuce succession	2025-07-01 08:00:00

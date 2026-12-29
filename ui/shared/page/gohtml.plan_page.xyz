@@ -1,0 +1,75 @@
+{{/* @page: PlanPage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading"><div><p class="grow-eyebrow">Eat · Have · Need · Do</p><h1>{{ "{{" }} .PlanFarmName {{ "}}" }}</h1><p>One clear view of what the garden wants to eat, what it has, what is short, and what work is coming.</p></div></header>
+  <section class="row row-cols-2 row-cols-lg-4 g-2 mb-3" aria-label="Garden resources at a glance">
+    <div class="col"><article class="grow-plan-stat"><small>Growing space</small><strong>{{ "{{" }} .PlanFarmBedCount {{ "}}" }} beds</strong><span>{{ "{{" }} printf "%.0f" .PlanFarmBedMetres {{ "}}" }} bed-metres</span></article></div>
+    <div class="col"><article class="grow-plan-stat"><small>People & time</small><strong>{{ "{{" }} .PlanVolunteerCount {{ "}}" }} volunteers</strong><span>{{ "{{" }} printf "%.1f" .PlanWeeklyVolunteerHours {{ "}}" }} hours/week available</span></article></div>
+    <div class="col"><article class="grow-plan-stat"><small>Food goal</small><strong>{{ "{{" }} printf "%.0f" .PlanTotalDesiredKg {{ "}}" }} kg</strong><span>{{ "{{" }} len .PlanDemandRows {{ "}}" }} harvest goals</span></article></div>
+    <div class="col"><article class="grow-plan-stat"><small>Work estimate</small><strong>{{ "{{" }} printf "%.1f" .PlanRequiredWeeklyVolunteerHours {{ "}}" }} hours/week</strong><span>{{ "{{" }} .PlanTaskCount {{ "}}" }} bite-sized tasks planned</span></article></div>
+  </section>
+  <section class="grow-resource-panel mb-3" aria-labelledby="grow-resource-title">
+    <div class="grow-panel-heading"><div><h2 id="grow-resource-title">What we have · what we still need</h2><p>Shortfalls are shown in the same units as the resource, not hidden in a score.</p></div></div>
+    <div class="grow-resource-grid">
+      <article><span>Seeds · have {{ "{{" }} .PlanFarmSeedCount {{ "}}" }}</span><strong>{{ "{{" }} .PlanSeedShortfall {{ "}}" }}</strong><small>seeds still to source</small></article>
+      <article><span>Nursery · have {{ "{{" }} .PlanFarmNurseryTrays {{ "}}" }}</span><strong>{{ "{{" }} .PlanNurseryShortfall {{ "}}" }}</strong><small>trays or blocks still needed</small></article>
+      <article><span>Compost · have {{ "{{" }} printf "%.1f" .PlanFarmCompostKg {{ "}}" }} kg</span><strong>{{ "{{" }} printf "%.1f" .PlanCompostShortfall {{ "}}" }}</strong><small>kg still to source</small></article>
+      <article><span>Row cover · have {{ "{{" }} printf "%.1f" .PlanFarmRowCoverMetres {{ "}}" }} m</span><strong>{{ "{{" }} printf "%.1f" .PlanRowCoverShortfall {{ "}}" }}</strong><small>metres still needed</small></article>
+      <article><span>Beds · have {{ "{{" }} printf "%.0f" .PlanFarmBedMetres {{ "}}" }} m</span><strong>{{ "{{" }} printf "%.1f" .PlanBedShortfall {{ "}}" }}</strong><small>bed-metres still needed</small></article>
+      <article><span>Volunteers · have {{ "{{" }} printf "%.1f" .PlanWeeklyVolunteerHours {{ "}}" }} h/week</span><strong>{{ "{{" }} printf "%.1f" .PlanLaborShortfallHours {{ "}}" }}</strong><small>hours/week still needed</small></article>
+    </div>
+    <div class="grow-equipment-note"><strong>Tools on hand:</strong> {{ "{{" }} .PlanEquipmentCount {{ "}}" }} items{{ "{{" }} if .PlanEquipmentRows {{ "}}" }}<ul class="mb-0">{{ "{{" }} range .PlanEquipmentRows {{ "}}" }}<li>{{ "{{" }} .Name {{ "}}" }} · {{ "{{" }} .Quantity {{ "}}" }}</li>{{ "{{" }} end {{ "}}" }}</ul>{{ "{{" }} else {{ "}}" }}<span> · none recorded yet</span>{{ "{{" }} end {{ "}}" }}</div>
+  </section>
+  {{ "{{" }} if .PlanDemandRows {{ "}}" }}
+  <section class="grow-resource-panel mb-3" aria-labelledby="grow-eat-title">
+    <div class="grow-panel-heading"><div><h2 id="grow-eat-title">What we want to eat, and when</h2><p>Household, pantry, community-share, and market goals stay visibly distinct.</p></div></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Crop</th><th>Share</th><th>Harvest window</th><th>Weekly goal</th><th>Total goal</th><th>Seed gap</th></tr></thead><tbody>
+      {{ "{{" }} range .PlanDemandRows {{ "}}" }}<tr><td><strong>{{ "{{" }} .CropName {{ "}}" }}</strong><span class="d-block small text-secondary">{{ "{{" }} .VarietyName {{ "}}" }}</span></td><td>{{ "{{" }} .Purpose {{ "}}" }}</td><td>{{ "{{" }} formatTimestampMS .TargetStartDate {{ "}}" }} – {{ "{{" }} formatTimestampMS .TargetEndDate {{ "}}" }}<span class="d-block small text-secondary">{{ "{{" }} .WindowWeeks {{ "}}" }} weeks</span></td><td>{{ "{{" }} printf "%.1f" .WeeklyKg {{ "}}" }} kg</td><td>{{ "{{" }} printf "%.1f" .TotalDesiredKg {{ "}}" }} kg</td><td>{{ "{{" }} .SeedShortfall {{ "}}" }}</td></tr>{{ "{{" }} end {{ "}}" }}
+    </tbody></table></div>
+  </section>{{ "{{" }} end {{ "}}" }}
+  {{ "{{" }} if .PlanConflictRows {{ "}}" }}<section class="grow-resource-panel grow-conflicts mb-3" aria-labelledby="grow-conflicts-title"><div class="grow-panel-heading"><div><h2 id="grow-conflicts-title">Needs a coordinator’s attention</h2><p>Each warning names the reason so the plan can be corrected before work starts.</p></div><span class="badge text-bg-danger">{{ "{{" }} len .PlanConflictRows {{ "}}" }} flags</span></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Crop / bed</th><th>Dates</th><th>Reason</th></tr></thead><tbody>{{ "{{" }} range .PlanConflictRows {{ "}}" }}<tr><td>{{ "{{" }} .CropName {{ "}}" }} · {{ "{{" }} .BedName {{ "}}" }}</td><td>{{ "{{" }} formatTimestampMS .TransplantDate {{ "}}" }} – {{ "{{" }} formatTimestampMS .BedClearDate {{ "}}" }}</td><td><strong>{{ "{{" }} .ConflictReason {{ "}}" }}</strong>{{ "{{" }} if .BedShortfall {{ "}}" }} · {{ "{{" }} printf "%.1f" .BedShortfall {{ "}}" }} bed-metres short{{ "{{" }} end {{ "}}" }}</td></tr>{{ "{{" }} end {{ "}}" }}</tbody></table></div></section>{{ "{{" }} end {{ "}}" }}
+  <div class="grow-plan-key mb-3"><span><i class="bi bi-seedling"></i> Start seedlings</span><span><i class="bi bi-arrow-down-right"></i> Transplant</span><span><i class="bi bi-basket"></i> Harvest window</span></div>
+  {{ "{{" }} if .PlannedSuccessions {{ "}}" }}
+  <div class="grow-plan-list">
+    {{ "{{" }} range .PlannedSuccessions {{ "}}" }}
+    <article class="grow-plan-card">
+      <div class="grow-plan-number">{{ "{{" }} .SuccessionNumber {{ "}}" }}</div>
+      <div class="grow-plan-main">
+        <div class="d-flex flex-wrap justify-content-between gap-2"><h2>{{ "{{" }} if .CropName {{ "}}" }}{{ "{{" }} .CropName {{ "}}" }}{{ "{{" }} else {{ "}}" }}Crop {{ "{{" }} .CropID {{ "}}" }}{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .VarietyName {{ "}}" }} <span>· {{ "{{" }} .VarietyName {{ "}}" }}</span>{{ "{{" }} end {{ "}}" }}</h2><span class="grow-plan-bed">{{ "{{" }} if .BedName {{ "}}" }}{{ "{{" }} .BedName {{ "}}" }}{{ "{{" }} else {{ "}}" }}Bed {{ "{{" }} .BedID {{ "}}" }}{{ "{{" }} end {{ "}}" }}</span></div>
+        <div class="grow-plan-dates"><span><small>Sow</small>{{ "{{" }} formatTimestampMS .SowDate {{ "}}" }}</span><span><small>Transplant</small>{{ "{{" }} formatTimestampMS .TransplantDate {{ "}}" }}</span><span><small>Harvest</small>{{ "{{" }} formatTimestampMS .FirstHarvestDate {{ "}}" }} – {{ "{{" }} formatTimestampMS .LastHarvestDate {{ "}}" }}</span></div>
+        <div class="grow-plan-metrics"><span>{{ "{{" }} printf "%.1f" .BedMetres {{ "}}" }} bed-metres</span><span>{{ "{{" }} printf "%.0f" .PlantCount {{ "}}" }} plants</span><span>{{ "{{" }} printf "%.0f" .TrayCount {{ "}}" }} trays</span><span>{{ "{{" }} printf "%.1f" .ExpectedWeeklyKg {{ "}}" }} kg/week</span></div>
+        <div class="grow-plan-flags">{{ "{{" }} if .Covered {{ "}}" }}<span class="badge text-bg-info">Plan crop cover</span>{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .PersephoneWindow {{ "}}" }}<span class="badge text-bg-primary">Under 10 hours daylight</span>{{ "{{" }} end {{ "}}" }}{{ "{{" }} if .HasBedConflict {{ "}}" }}<span class="badge text-bg-danger">Bed capacity conflict</span>{{ "{{" }} end {{ "}}" }}</div>
+      </div>
+    </article>
+    {{ "{{" }} end {{ "}}" }}
+  </div>
+  {{ "{{" }} else {{ "}}" }}<section class="grow-empty"><i class="bi bi-calendar2-plus"></i><h2>No successions planned yet</h2><p>Add a household, pantry, community-share, or market food goal and the schedule will calculate sowing, transplant, and harvest windows.</p></section>{{ "{{" }} end {{ "}}" }}
+</div>
+<style>
+  .grow-plan-stat { display: grid; gap: .2rem; height: 100%; padding: .8rem; background: #fff; border: 1px solid #e0e8dd; border-radius: .8rem; }
+  .grow-plan-stat small, .grow-plan-stat span { color: #6b796e; font-size: .7rem; }
+  .grow-plan-stat strong { color: #234c32; font-size: clamp(.85rem, 2vw, 1.15rem); }
+  .grow-resource-panel { padding: 1rem; background: #fff; border: 1px solid #e0e8dd; border-radius: .95rem; }
+  .grow-panel-heading { display: flex; justify-content: space-between; gap: .8rem; margin-bottom: .75rem; }
+  .grow-panel-heading h2 { margin: 0; color: #234c32; font-size: 1.08rem; }
+  .grow-panel-heading p { margin: .2rem 0 0; color: #718076; font-size: .78rem; }
+  .grow-resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: .55rem; }
+  .grow-resource-grid article { display: grid; gap: .12rem; padding: .65rem; background: #f7faf6; border-radius: .65rem; }
+  .grow-resource-grid span, .grow-resource-grid small { color: #657369; font-size: .72rem; }
+  .grow-resource-grid strong { color: #285238; font-size: 1.15rem; }
+  .grow-equipment-note { margin: .7rem 0 0; color: #5e6f62; font-size: .75rem; overflow-wrap: anywhere; }
+  .grow-conflicts { border-color: #efc8bc; }
+  .grow-plan-key { display: flex; flex-wrap: wrap; gap: .55rem 1rem; color: #586d5e; font-size: .78rem; }
+  .grow-plan-key i { color: #438354; }
+  .grow-plan-list { display: grid; gap: .7rem; }
+  .grow-plan-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: .85rem; padding: 1rem; background: #fff; border: 1px solid #e0e8dd; border-radius: .95rem; }
+  .grow-plan-number { display: grid; place-items: center; width: 38px; height: 38px; color: #205334; background: #eaf3e9; border-radius: 50%; font-weight: 800; }
+  .grow-plan-main h2 { margin: 0; color: #234c32; font-size: 1.1rem; }
+  .grow-plan-main h2 span { color: #668070; font-weight: 500; }
+  .grow-plan-bed { color: #586d5e; font-size: .82rem; }
+  .grow-plan-dates, .grow-plan-metrics { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .65rem; }
+  .grow-plan-dates span { display: flex; flex-direction: column; color: #354d3d; font-size: .82rem; }
+  .grow-plan-dates small { color: #748278; font-size: .66rem; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+  .grow-plan-metrics { color: #55665a; font-size: .78rem; }
+  .grow-plan-flags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .6rem; }
+  @media (max-width: 260px) { .grow-resource-panel { padding: .55rem; } .grow-plan-stat { padding: .5rem; } .grow-resource-grid { grid-template-columns: 1fr 1fr; } .grow-equipment-note { font-size: .68rem; } }
+</style>

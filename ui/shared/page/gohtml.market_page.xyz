@@ -1,0 +1,23 @@
+{{/* @page: MarketPage */}}
+<div id="content" class="grow-page">
+  <header class="grow-page-heading"><div><p class="grow-eyebrow">Plan for people, not guesses</p><h1>Market demand</h1><p>Compare weekly demand with succession capacity, then adjust the plan before planting.</p></div></header>
+  <section class="row g-3 mb-3" aria-label="Market summary">
+    <div class="col-6 col-lg-3"><article class="grow-market-stat"><small>Weekly demand</small><strong>{{ "{{" }} printf "%.1f" .MarketDemandKg {{ "}}" }} kg</strong></article></div>
+    <div class="col-6 col-lg-3"><article class="grow-market-stat"><small>Planned supply</small><strong>{{ "{{" }} printf "%.1f" .MarketPlannedKg {{ "}}" }} kg</strong></article></div>
+    <div class="col-6 col-lg-3"><article class="grow-market-stat"><small>Demand covered</small><strong>{{ "{{" }} printf "%.0f" .FillPercent {{ "}}" }}%</strong></article></div>
+    <div class="col-6 col-lg-3"><article class="grow-market-stat"><small>Projected weekly value</small><strong>{{ "{{" }} formatCurrency .MarketExpectedRevenue {{ "}}" }}</strong></article></div>
+  </section>
+  <section class="grow-panel"><div class="grow-panel-heading"><div><h2>Demand commitments</h2><p>Each order becomes a sequence of sowing and harvest windows.</p></div><span class="badge text-bg-success">{{ "{{" }} printf "%.1f" .UnfilledKg {{ "}}" }} kg gap</span></div>
+    {{ "{{" }} if .MarketDemandRows {{ "}}" }}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Outlet</th><th>Crop / variety</th><th>Weeks</th><th>Demand</th><th>Planned</th><th>Value / week</th></tr></thead><tbody>{{ "{{" }} range .MarketDemandRows {{ "}}" }}<tr><td>{{ "{{" }} .Outlet {{ "}}" }}</td><td>{{ "{{" }} .Variety {{ "}}" }}</td><td>{{ "{{" }} .StartWeek {{ "}}" }}–{{ "{{" }} .EndWeek {{ "}}" }}</td><td>{{ "{{" }} printf "%.1f" .WeeklyKg {{ "}}" }} kg</td><td>{{ "{{" }} printf "%.1f" .PlannedKg {{ "}}" }} kg</td><td>{{ "{{" }} formatCurrency .Revenue {{ "}}" }}</td></tr>{{ "{{" }} end {{ "}}" }}</tbody></table></div>{{ "{{" }} else {{ "}}" }}<p class="text-secondary">Add a market outlet and weekly demand in Admin to start a plan.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+  <aside class="grow-market-note mt-3"><i class="bi bi-info-circle"></i><span>Supply estimates use each variety’s measured yield per bed-metre and harvest window. A capacity warning is a prompt to review assumptions, not an automatic planting order.</span></aside>
+</div>
+<style>
+  .grow-market-stat { height: 100%; padding: 1rem; background: #fff; border: 1px solid #e0e8dd; border-radius: .9rem; }
+  .grow-market-stat small, .grow-market-stat strong { display: block; }
+  .grow-market-stat small { color: #718076; font-size: .72rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+  .grow-market-stat strong { margin-top: .4rem; color: #1f5335; font-size: clamp(1.2rem, 2.5vw, 1.65rem); }
+  .grow-market-note { display: flex; gap: .7rem; padding: .8rem 1rem; color: #64736a; background: #f8faf6; border: 1px solid #e4ebe1; border-radius: .8rem; font-size: .82rem; }
+  .grow-market-note i { color: #568a62; }
+  @media (max-width: 260px) { .grow-market-stat { padding: .55rem; } .grow-market-stat small { font-size: .58rem; } .grow-market-stat strong { font-size: .95rem; } }
+</style>

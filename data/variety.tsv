@@ -1,0 +1,18 @@
+variety_id	crop_id	seed_vendor_id	name	days_to_maturity	harvest_window	days_in_tray	yield_kg_per_bed_metre	rows_per_bed	in_row_spacing	frost_hardy	sow_method	tray_size	seeds_per_cell	winter_hardy	last_update
+1	1	1	Brandywine	80	30	42	4.5	2	60	false	tray	72	1	false	2026-12-01 08:00:00
+2	1	1	Sungold Cherry	65	45	35	6.0	2	45	false	tray	72	1	false	2026-12-01 08:00:00
+3	1	2	Mortgage Lifter	85	30	42	4.0	2	60	false	tray	72	1	false	2026-12-01 08:00:00
+4	2	2	Poblano	65	30	42	3.2	2	45	false	tray	72	1	false	2026-12-01 08:00:00
+5	3	1	Marketmore 76	67	14	24	5.0	2	30	false	tray	72	1	false	2026-12-01 08:00:00
+6	3	2	Spacemaster	60	20	21	4.5	2	30	false	tray	72	1	false	2026-12-01 08:00:00
+7	4	2	Costata Romanesco	52	30	28	5.5	2	60	false	tray	72	1	false	2026-12-01 08:00:00
+8	5	1	Blue Lake Bush	58	14	21	2.4	2	15	false	direct	0	1	false	2026-12-01 08:00:00
+9	5	2	Rattlesnake Pole	70	21	28	3.0	2	15	false	direct	0	1	false	2026-12-01 08:00:00
+10	6	3	Oregon Sugar Pod	60	21	28	2.2	2	8	false	direct	0	1	false	2026-12-01 08:00:00
+11	7	2	Red Russian	50	60	28	5.0	4	20	true	soil_block	72	1	true	2026-12-01 08:00:00
+12	7	3	Toscano	60	60	35	5.5	4	25	true	soil_block	72	1	true	2026-12-01 08:00:00
+13	8	1	Belstar	65	14	28	3.5	2	45	true	tray	72	1	false	2026-12-01 08:00:00
+14	9	3	Butterhead	55	21	28	4.0	4	25	true	tray	128	1	false	2026-12-01 08:00:00
+15	10	2	Mammoth	90	14	28	3.0	1	30	false	direct	0	1	false	2026-12-01 08:00:00
+16	11	1	Scarlet Nantes	75	35	0	3.5	4	3	false	direct	0	1	false	2026-12-01 08:00:00
+17	12	3	Bloomsdale Long Standing	45	45	0	4.5	4	5	true	direct	0	1	true	2026-12-01 08:00:00

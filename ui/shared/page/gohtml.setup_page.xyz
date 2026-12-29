@@ -1,0 +1,40 @@
+{{/* @page: SetupPage */}}
+<div id="content" class="grow-setup">
+  <header class="setup-heading"><p class="setup-kicker">GARDEN SETUP · START HERE</p><h1>Let’s get your garden into Grow.</h1><p>We’ll gather the details that make a useful local plan: where you grow, what you have, who can help, and what your community wants to eat.</p></header>
+  <div class="setup-progress" aria-label="Setup progress"><span class="is-current">1 <small>Garden</small></span><i></i><span>2 <small>Place</small></span><i></i><span>3 <small>Beds</small></span><i></i><span>4 <small>Supplies</small></span><i></i><span>5 <small>Tools</small></span><i></i><span>6 <small>Seeds</small></span><i></i><span>7 <small>People</small></span><i></i><span>8 <small>Goals</small></span><i></i><span>9 <small>Review</small></span></div>
+  <section class="setup-panel">
+    <div class="setup-panel-head"><div><p class="setup-kicker">ALREADY HAVE A GARDEN?</p><h2>Choose one to continue</h2></div><span class="setup-count">{{ "{{" }} len .SetupFarms {{ "}}" }} garden(s)</span></div>
+    {{ "{{" }} if .SetupFarms {{ "}}" }}
+    <div class="setup-list">
+      {{ "{{" }} range $farm := .SetupFarms {{ "}}" }}
+      <article class="setup-list-row"><div><strong>{{ "{{" }} $farm.Name {{ "}}" }}</strong><small>{{ "{{" }} $farm.Location {{ "}}" }} · {{ "{{" }} $farm.Latitude {{ "}}" }}, {{ "{{" }} $farm.Longitude {{ "}}" }}</small></div>
+        {{ range .Transitions }}{{ if eq .Name "Continue" }}<a class="btn btn-outline-success" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">Continue setup <i class="bi bi-arrow-right ms-1"></i></a>{{ end }}{{ end }}
+      </article>
+      {{ "{{" }} end {{ "}}" }}
+    </div>
+    {{ "{{" }} else {{ "}}" }}<p class="setup-empty">No garden has been added yet. Create one below; you can add more than one garden later.</p>{{ "{{" }} end {{ "}}" }}
+  </section>
+  <section class="setup-panel setup-create">
+    <div class="setup-panel-head"><div><p class="setup-kicker">START A NEW GARDEN</p><h2>Tell us the basics</h2></div><i class="bi bi-flower3" aria-hidden="true"></i></div>
+    <p class="setup-why"><strong>Why we ask:</strong> your location and average frost dates help Grow make dates and crop suggestions relevant to your community. You can refine these in the next step.</p>
+    <form onsubmit="return false;" class="setup-form">
+      <label>Garden or group name<input required maxlength="100" data-field="name" autocomplete="organization" placeholder="e.g. Maple Street Community Garden"></label>
+      <label>Town, region, or growing area<input required data-field="location" autocomplete="address-level2" placeholder="e.g. Millbrook, New York"></label>
+      <div class="setup-grid two"><label>Latitude<input required type="number" step="any" min="-90" max="90" data-type="float" data-field="latitude" placeholder="41.79"></label><label>Longitude<input required type="number" step="any" min="-180" max="180" data-type="float" data-field="longitude" placeholder="-73.69"></label></div>
+      <div class="setup-grid two"><label>Typical first fall frost<input required type="date" data-field="first_frost_date"></label><label>Typical last spring frost<input required type="date" data-field="last_frost_date"></label></div>
+      <p class="setup-hint">Use local average dates if you know them. You can adjust everything after the garden is created.</p>
+      {{ range .Transitions }}{{ if eq .Name "CreateGarden" }}<button class="btn btn-success btn-lg setup-submit" type="button" onclick="if (!this.form.reportValidity()) return false; {{ .Navigate }}; return false;"><i class="bi bi-plus-circle me-2"></i>Create garden and continue</button>{{ end }}{{ end }}
+    </form>
+  </section>
+  {{ range .Transitions }}{{ if eq .Name "Home" }}<a class="setup-back" href="{{ .Href }}" onclick="{{ .Navigate }}; return false;">← Back to Grow home</a>{{ end }}{{ end }}
+</div>
+<style>
+  .grow-setup { max-width: 920px; margin: 0 auto; padding: clamp(.8rem, 3vw, 2rem); color: #233a2b; }
+  .setup-heading { margin: .4rem 0 1.4rem; } .setup-heading h1 { max-width: 700px; margin: .3rem 0 .6rem; color: #174b32; font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; } .setup-heading p:last-child { max-width: 680px; color: #607066; font-size: 1.05rem; }
+  .setup-kicker { margin: 0; color: #638556; font-size: .72rem; font-weight: 800; letter-spacing: .12em; } .setup-progress { display: flex; align-items: center; gap: .45rem; overflow-x: auto; margin: 1rem 0 1.5rem; padding: .8rem; background: #edf4eb; border-radius: 1rem; } .setup-progress span { display: flex; align-items: center; gap: .38rem; flex: 0 0 auto; color: #68796b; font-size: .8rem; font-weight: 800; } .setup-progress small { font-size: .76rem; font-weight: 650; } .setup-progress i { flex: 1 0 12px; height: 1px; background: #cbd9c7; } .setup-progress .is-current { color: #fff; padding: .45rem .65rem; background: #276241; border-radius: 2rem; }
+  .setup-panel { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); background: #fff; border: 1px solid #e0e8dd; border-radius: 1.2rem; box-shadow: 0 8px 25px rgba(30,60,35,.04); } .setup-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; } .setup-panel-head h2 { margin: .2rem 0 0; color: #1b4e34; font-size: 1.3rem; } .setup-panel-head > i { color: #82a46d; font-size: 2rem; } .setup-count { color: #607066; font-size: .8rem; }
+  .setup-list { display: grid; gap: .6rem; } .setup-list-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem; border: 1px solid #e6ece3; border-radius: .8rem; } .setup-list-row strong,.setup-list-row small { display: block; } .setup-list-row small,.setup-empty,.setup-hint { color: #6b796e; font-size: .84rem; } .setup-empty { margin: 0; }
+  .setup-why { margin: .5rem 0 1rem; padding: .8rem 1rem; color: #415b47; background: #f2f7ef; border-left: 4px solid #76a05d; border-radius: .5rem; font-size: .9rem; } .setup-form { display: grid; gap: .9rem; } .setup-form label { display: grid; gap: .35rem; color: #314d39; font-size: .88rem; font-weight: 700; } .setup-form input,.setup-form select { min-height: 48px; width: 100%; padding: .7rem .8rem; color: #263b2d; background: #fff; border: 1px solid #cbd8c8; border-radius: .65rem; font: inherit; font-size: 1rem; } .setup-grid { display: grid; gap: .8rem; } .setup-grid.two { grid-template-columns: repeat(2,minmax(0,1fr)); } .setup-submit { min-height: 52px; width: 100%; margin-top: .2rem; } .setup-back { display: inline-block; margin: .7rem 0; color: #28603d; font-weight: 700; }
+  @media(max-width:680px) { .setup-list-row { align-items: flex-start; flex-direction: column; } .setup-list-row .btn { width: 100%; min-height: 46px; } .setup-grid.two { grid-template-columns: 1fr; } }
+  @media(max-width:260px) { .setup-heading p:last-child,.setup-progress small,.setup-list-row small,.setup-hint { display: none; } .grow-setup { padding: .25rem; } .setup-panel { padding: .65rem; } .setup-progress { gap: .2rem; padding: .5rem; } .setup-progress i { flex-basis: 3px; } .setup-form input { min-height: 42px; } }
+</style>

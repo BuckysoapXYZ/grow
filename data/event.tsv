@@ -1,0 +1,4 @@
+event_id	farm_id	name	event_type	event_date	location	description	last_update
+1	1	Spring Seed Swap	SeedExchange	2025-04-05 10:00:00	Sunrise Community Farm Barn	Annual seed exchange and potluck to kick off the growing season	2025-04-05 10:00:00
+2	1	Summer Harvest Festival	Harvest	2025-08-16 11:00:00	Sunrise Community Farm Main Field	Community harvest day with farm tours and fresh produce shares	2025-08-16 11:00:00
+3	1	Fall Planting Workshop	Workshop	2025-09-13 09:00:00	Sunrise Community Farm Greenhouse	Hands-on workshop for fall and winter crop succession planting	2025-09-13 09:00:00
