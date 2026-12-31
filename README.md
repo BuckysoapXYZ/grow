@@ -18,6 +18,13 @@ The launched app with its seed data:
 | ![Succession plan](docs/screenshots/plan.png) | ![Garden map](docs/screenshots/garden.png) |
 | **Succession plan**: what the garden has, needs and wants to eat | **Garden map**: beds, daylight and rotation warnings |
 
+### On a phone
+
+| Mobile volunteer work | Mobile garden map |
+|---|---|
+| ![Today's volunteer work on a phone](docs/screenshots/mobile-today.png) | ![Garden map on a phone](docs/screenshots/mobile-garden.png) |
+| **Today**: upcoming volunteer tasks and their context | **Garden**: bed layout, daylight and rotation information |
+
 ## Try it on your computer (about 10 minutes, Mac or Linux)
 
 1. Install **Docker Desktop** from https://www.docker.com/products/docker-desktop/ and open it once.
